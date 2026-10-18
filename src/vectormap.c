@@ -20,6 +20,15 @@ VectorMap* buildVectorMap(void) {
     return map;
 }
 
+void freeVectorMap(VectorMap* map) {
+    if (map == NULL) {
+        return;
+    }
+
+    free(map->entries);
+    free(map);
+}
+
 void addEntryVectorMap(VectorMap* map, char* name, int value) {
     if (map == NULL || name == NULL) {
         return;
@@ -27,6 +36,9 @@ void addEntryVectorMap(VectorMap* map, char* name, int value) {
 
     if (map->size == map->capacity) {
         doubleCapacityNowPlusUltraMegaBlasterVectorMap(map);
+        if (map->size == map->capacity) {
+            return;
+        }
     }
 
     map->entries[map->size] = buildEntry(name, value);

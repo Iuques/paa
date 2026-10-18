@@ -11,6 +11,8 @@ typedef struct VectorMap {
 
 VectorMap* buildVectorMap();
 
+void freeVectorMap(VectorMap* map);
+
 void addEntryVectorMap(VectorMap* map, char* name, int value);
 
 void doubleCapacityNowPlusUltraMegaBlasterVectorMap(VectorMap* map);

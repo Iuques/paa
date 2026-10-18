@@ -1,13 +1,21 @@
 #ifndef FILE_H
 #define FILE_H
 
-#include "entry.h"
+#include "binpacking.h"
 
-#define FILE_IN_NAME "input.txt"
 #define FILE_OUT_NAME "output.txt"
 
-void readFile(Entry* entries);
+typedef enum FileStatus {
+    FILE_STATUS_SUCCESS,
+    FILE_STATUS_OPEN_ERROR,
+    FILE_STATUS_INVALID_FORMAT,
+    FILE_STATUS_ALLOCATION_ERROR,
+    FILE_STATUS_WRITE_ERROR
+} FileStatus;
 
-void writeFile(Entry* entries);
+FileStatus readFalkenauerFile(const char* path, int* bin_capacity,
+                              VectorMap** items);
+
+FileStatus writePackingFile(const char* path, const BinPacking* packing);
 
 #endif
