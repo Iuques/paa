@@ -54,6 +54,21 @@ int main(void) {
     assert(strstr(result, "Bins utilizados: 2") != NULL);
     assert(strstr(result, "item-1 (6)") != NULL);
 
+    const char* best_results = "tests/bin/best_results.txt";
+    FILE* best = fopen(best_results, "w");
+    assert(best != NULL);
+    fputs("example.txt\t2\n"
+          "falkenauer_input.txt\t1\n",
+          best);
+    assert(fclose(best) == 0);
+    int best_bins = -1;
+    assert(readBestResultForFile(best_results, "falkenauer_input.txt",
+                                &best_bins) == FILE_STATUS_SUCCESS);
+    assert(best_bins == 1);
+    assert(readBestResultForFile(best_results, "missing.txt", &best_bins) ==
+           FILE_STATUS_NOT_FOUND);
+    assert(remove(best_results) == 0);
+
     freeBinPacking(packing);
     freeItems(items);
 

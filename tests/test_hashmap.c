@@ -14,7 +14,7 @@ int main(void) {
     addEntryHashMap(map, "alpha", 10);
     addEntryHashMap(map, "beta", 20);
     addEntryHashMap(map, "gamma", 30);
-
+ 
     assert(map->size == 3);
 
     Entry* found = searchEntryHashMap(map, "beta");

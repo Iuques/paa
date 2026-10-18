@@ -55,6 +55,84 @@ static int addItem(VectorMap* items, int index, int weight) {
     return 1;
 }
 
+FileStatus readBestResultForFile(const char* path, const char* file_name,
+                                int* best_bins) {
+    if (path == NULL || file_name == NULL || best_bins == NULL) {
+        return FILE_STATUS_INVALID_FORMAT;
+    }
+
+    FILE* input = fopen(path, "r");
+    if (input == NULL) {
+        return FILE_STATUS_OPEN_ERROR;
+    }
+
+    char line[INPUT_LINE_SIZE];
+    int found = 0;
+    FileStatus status = FILE_STATUS_NOT_FOUND;
+
+    while (fgets(line, sizeof(line), input) != NULL) {
+        char* cursor = line;
+        while (*cursor == ' ' || *cursor == '\t' || *cursor == '\r' ||
+               *cursor == '\n' || *cursor == '\v' || *cursor == '\f') {
+            cursor++;
+        }
+        if (*cursor == '\0' || *cursor == '#') {
+            continue;
+        }
+
+        char* first = cursor;
+        while (*cursor != '\0' && *cursor != ' ' && *cursor != '\t' &&
+               *cursor != '\r' && *cursor != '\n' && *cursor != '\v' &&
+               *cursor != '\f') {
+            cursor++;
+        }
+        if (*cursor != '\0') {
+            *cursor = '\0';
+            cursor++;
+        }
+
+        if (strcmp(first, file_name) != 0) {
+            continue;
+        }
+
+        while (*cursor == ' ' || *cursor == '\t' || *cursor == '\r' ||
+               *cursor == '\n' || *cursor == '\v' || *cursor == '\f') {
+            cursor++;
+        }
+        if (*cursor == '\0') {
+            status = FILE_STATUS_INVALID_FORMAT;
+            break;
+        }
+
+        errno = 0;
+        char* end = NULL;
+        long parsed = strtol(cursor, &end, 10);
+        if (cursor == end || errno == ERANGE || parsed < 0 || parsed > INT_MAX) {
+            status = FILE_STATUS_INVALID_FORMAT;
+            break;
+        }
+
+        *best_bins = (int)parsed;
+        found = 1;
+        status = FILE_STATUS_SUCCESS;
+        break;
+    }
+
+    if (ferror(input)) {
+        status = FILE_STATUS_OPEN_ERROR;
+    }
+
+    if (fclose(input) != 0 && status == FILE_STATUS_SUCCESS) {
+        status = FILE_STATUS_OPEN_ERROR;
+    }
+
+    if (!found && status == FILE_STATUS_NOT_FOUND) {
+        return FILE_STATUS_NOT_FOUND;
+    }
+
+    return status;
+}
+
 FileStatus readFalkenauerFile(const char* path, int* bin_capacity,
                               VectorMap** items) {
     if (path == NULL || bin_capacity == NULL || items == NULL) {
