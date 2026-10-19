@@ -1,4 +1,5 @@
 #include "includes/vectormap.h"
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -32,15 +33,18 @@ void liberarMapaVetor(MapaVetor* mapa) {
 }
 
 void adicionarEntradaMapaVetor(MapaVetor* mapa, char* nome, int valor) {
-    if (mapa == NULL || nome == NULL) {
+    bool mapa_invalido = mapa == NULL || nome == NULL;
+    if (mapa_invalido) {
         return;
     }
 
     // quando o vetor chega no limite, a gente dobra a capacidade e segue em frente.
     // sem esse passo, a proxima insercao ia estourar o array.
-    if (mapa->tamanho == mapa->capacidade) {
+    bool vetor_cheio = mapa->tamanho == mapa->capacidade;
+    if (vetor_cheio) {
         duplicarCapacidadeMapaVetor(mapa);
-        if (mapa->tamanho == mapa->capacidade) {
+        bool ainda_cheio = mapa->tamanho == mapa->capacidade;
+        if (ainda_cheio) {
             return;
         }
     }
@@ -50,15 +54,22 @@ void adicionarEntradaMapaVetor(MapaVetor* mapa, char* nome, int valor) {
 }
 
 void duplicarCapacidadeMapaVetor(MapaVetor* mapa) {
-    if (mapa == NULL) {
+    bool mapa_invalido = mapa == NULL;
+    if (mapa_invalido) {
         return;
     }
 
-    int nova_capacidade = mapa->capacidade > 0 ? mapa->capacidade * 2 : 10;
+    int nova_capacidade;
+    if (mapa->capacidade > 0) {
+        nova_capacidade = mapa->capacidade * 2;
+    } else {
+        nova_capacidade = 10;
+    }
     Entrada* novas_entradas = realloc(mapa->entradas,
                                      (size_t)nova_capacidade * sizeof(Entrada));
 
-    if (novas_entradas == NULL) {
+    bool realloc_falhou = novas_entradas == NULL;
+    if (realloc_falhou) {
         return;
     }
 
@@ -67,12 +78,14 @@ void duplicarCapacidadeMapaVetor(MapaVetor* mapa) {
 }
 
 Entrada* buscarEntradaMapaVetor(MapaVetor* mapa, char* nome) {
-    if (mapa == NULL || nome == NULL) {
+    bool mapa_invalido = mapa == NULL || nome == NULL;
+    if (mapa_invalido) {
         return NULL;
     }
 
     for (int i = 0; i < mapa->tamanho; i++) {
-        if (strcmp(mapa->entradas[i].nome, nome) == 0) {
+        bool nome_igual = strcmp(mapa->entradas[i].nome, nome) == 0;
+        if (nome_igual) {
             return &mapa->entradas[i];
         }
     }
@@ -81,12 +94,14 @@ Entrada* buscarEntradaMapaVetor(MapaVetor* mapa, char* nome) {
 }
 
 void removerEntradaMapaVetor(MapaVetor* mapa, char* nome) {
-    if (mapa == NULL || nome == NULL) {
+    bool mapa_invalido = mapa == NULL || nome == NULL;
+    if (mapa_invalido) {
         return;
     }
 
     for (int i = 0; i < mapa->tamanho; i++) {
-        if (strcmp(mapa->entradas[i].nome, nome) == 0) {
+        bool nome_igual = strcmp(mapa->entradas[i].nome, nome) == 0;
+        if (nome_igual) {
             for (int j = i; j < mapa->tamanho - 1; j++) {
                 mapa->entradas[j] = mapa->entradas[j + 1];
             }

@@ -1,5 +1,6 @@
 #include "includes/binpacking.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 typedef struct EntradaOrdenavel {
@@ -13,18 +14,25 @@ static int compararEntradasDecrescente(const void* esquerda, const void* direita
     const EntradaOrdenavel* primeiro = esquerda;
     const EntradaOrdenavel* segundo = direita;
 
-    if (primeiro->entrada.valor != segundo->entrada.valor) {
-        return primeiro->entrada.valor < segundo->entrada.valor ? 1 : -1;
+    bool valores_diferentes = primeiro->entrada.valor != segundo->entrada.valor;
+    if (valores_diferentes) {
+        bool primeiro_menor = primeiro->entrada.valor < segundo->entrada.valor;
+        if (primeiro_menor) {
+            return 1;
+        }
+        return -1;
     }
     return primeiro->indice_original - segundo->indice_original;
 }
 
 void liberarEmpacotamento(Empacotamento* empacotamento) {
-    if (empacotamento == NULL) {
+    bool empacotamento_invalido = empacotamento == NULL;
+    if (empacotamento_invalido) {
         return;
     }
 
-    if (empacotamento->caixas != NULL) {
+    bool ha_caixas = empacotamento->caixas != NULL;
+    if (ha_caixas) {
         for (int i = 0; i < empacotamento->tamanho; i++) {
             liberarMapaVetor(empacotamento->caixas[i]);
         }
@@ -40,17 +48,21 @@ void liberarEmpacotamento(Empacotamento* empacotamento) {
 StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
                                              int capacidade_caixa,
                                              Empacotamento** resultado) {
-    if (resultado == NULL) {
+    bool resultado_invalido = resultado == NULL;
+    if (resultado_invalido) {
         return EMPACOTAMENTO_ENTRADA_INVALIDA;
     }
     *resultado = NULL;
 
-    if (itens == NULL || capacidade_caixa <= 0) {
+    bool entrada_invalida = itens == NULL || capacidade_caixa <= 0;
+    if (entrada_invalida) {
         return EMPACOTAMENTO_ENTRADA_INVALIDA;
     }
     for (int i = 0; i < itens->tamanho; i++) {
-        if (itens->entradas[i].nome == NULL || itens->entradas[i].valor <= 0 ||
-            itens->entradas[i].valor > capacidade_caixa) {
+        bool item_invalido = itens->entradas[i].nome == NULL ||
+                             itens->entradas[i].valor <= 0 ||
+                             itens->entradas[i].valor > capacidade_caixa;
+        if (item_invalido) {
             return EMPACOTAMENTO_ENTRADA_INVALIDA;
         }
     }
@@ -65,12 +77,14 @@ StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
     empacotamento->capacidade_caixa = capacidade_caixa;
 
     EntradaOrdenavel* ordenado = NULL;
-    if (itens->tamanho > 0) {
+    bool tem_itens = itens->tamanho > 0;
+    if (tem_itens) {
         ordenado = malloc((size_t)itens->tamanho * sizeof(EntradaOrdenavel));
         empacotamento->caixas = calloc((size_t)itens->tamanho, sizeof(MapaVetor*));
         empacotamento->cargas = calloc((size_t)itens->tamanho, sizeof(int));
-        if (ordenado == NULL || empacotamento->caixas == NULL ||
-            empacotamento->cargas == NULL) {
+        bool falha_alocacao = ordenado == NULL || empacotamento->caixas == NULL ||
+                              empacotamento->cargas == NULL;
+        if (falha_alocacao) {
             free(ordenado);
             liberarEmpacotamento(empacotamento);
             return EMPACOTAMENTO_ERRO_ALOCACAO;
@@ -96,9 +110,11 @@ StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
             indice_caixa++;
         }
 
-        if (indice_caixa == empacotamento->tamanho) {
+        bool precisa_criar_caixa = indice_caixa == empacotamento->tamanho;
+        if (precisa_criar_caixa) {
             empacotamento->caixas[empacotamento->tamanho] = criarMapaVetor();
-            if (empacotamento->caixas[empacotamento->tamanho] == NULL) {
+            bool falha_criacao = empacotamento->caixas[empacotamento->tamanho] == NULL;
+            if (falha_criacao) {
                 free(ordenado);
                 liberarEmpacotamento(empacotamento);
                 return EMPACOTAMENTO_ERRO_ALOCACAO;
@@ -110,7 +126,8 @@ StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
         int tamanho_anterior = caixa->tamanho;
         adicionarEntradaMapaVetor(caixa, ordenado[i].entrada.nome,
                                  ordenado[i].entrada.valor);
-        if (caixa->tamanho != tamanho_anterior + 1) {
+        bool falha_insercao = caixa->tamanho != tamanho_anterior + 1;
+        if (falha_insercao) {
             free(ordenado);
             liberarEmpacotamento(empacotamento);
             return EMPACOTAMENTO_ERRO_ALOCACAO;

@@ -1,4 +1,5 @@
 #include "includes/hashmap.h"
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -41,23 +42,27 @@ int calcularHash(char* chave) {
 }
 
 void adicionarEntradaMapaHash(MapaHash* mapa, char* nome, int valor) {
-    if (mapa == NULL || nome == NULL) {
+    bool mapa_invalido = mapa == NULL || nome == NULL;
+    if (mapa_invalido) {
         return;
     }
 
     // quando o mapa ja ta quase cheio, ele expande pra nao perder perfomance
     // e para evitar que a busca comece a andar igual tartaruga.
-    if ((double)mapa->tamanho >= mapa->capacidade * 0.7) {
+    bool precisa_expandir = (double)mapa->tamanho >= mapa->capacidade * 0.7;
+    if (precisa_expandir) {
         duplicarCapacidadeMapaHash(mapa);
     }
 
     MapaVetor* vetor = mapa->baldes[calcularHash(nome) % mapa->capacidade];
-    if (vetor == NULL) {
+    bool vetor_invalido = vetor == NULL;
+    if (vetor_invalido) {
         return;
     }
 
     Entrada* existente = buscarEntradaMapaVetor(vetor, nome);
-    if (existente != NULL) {
+    bool entrada_existente = existente != NULL;
+    if (entrada_existente) {
         existente->valor = valor;
         return;
     }
@@ -75,7 +80,12 @@ void duplicarCapacidadeMapaHash(MapaHash* mapa) {
     // mas sem isso o mapa vira um caos quando cresce bastante.
 
     int capacidade_antiga = mapa->capacidade;
-    int nova_capacidade = mapa->capacidade > 0 ? mapa->capacidade * 2 : 10;
+    int nova_capacidade;
+    if (mapa->capacidade > 0) {
+        nova_capacidade = mapa->capacidade * 2;
+    } else {
+        nova_capacidade = 10;
+    }
     MapaVetor** novos_baldes = calloc((size_t)nova_capacidade, sizeof(MapaVetor*));
 
     if (novos_baldes == NULL) {
@@ -108,12 +118,14 @@ void duplicarCapacidadeMapaHash(MapaHash* mapa) {
 }
 
 Entrada* buscarEntradaMapaHash(MapaHash* mapa, char* nome) {
-    if (mapa == NULL || nome == NULL || mapa->capacidade <= 0) {
+    bool mapa_invalido = mapa == NULL || nome == NULL || mapa->capacidade <= 0;
+    if (mapa_invalido) {
         return NULL;
     }
 
     MapaVetor* balde = mapa->baldes[calcularHash(nome) % mapa->capacidade];
-    if (balde == NULL) {
+    bool balde_invalido = balde == NULL;
+    if (balde_invalido) {
         return NULL;
     }
 
@@ -121,22 +133,26 @@ Entrada* buscarEntradaMapaHash(MapaHash* mapa, char* nome) {
 }
 
 void removerEntradaMapaHash(MapaHash* mapa, char* nome) {
-    if (mapa == NULL || nome == NULL || mapa->capacidade <= 0) {
+    bool mapa_invalido = mapa == NULL || nome == NULL || mapa->capacidade <= 0;
+    if (mapa_invalido) {
         return;
     }
 
     MapaVetor* balde = mapa->baldes[calcularHash(nome) % mapa->capacidade];
-    if (balde == NULL) {
+    bool balde_invalido = balde == NULL;
+    if (balde_invalido) {
         return;
     }
 
     Entrada* encontrado = buscarEntradaMapaVetor(balde, nome);
-    if (encontrado == NULL) {
+    bool entrada_nao_encontrada = encontrado == NULL;
+    if (entrada_nao_encontrada) {
         return;
     }
 
     removerEntradaMapaVetor(balde, nome);
-    if (mapa->tamanho > 0) {
+    bool tem_itens = mapa->tamanho > 0;
+    if (tem_itens) {
         mapa->tamanho--;
     }
 }
