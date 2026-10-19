@@ -21,14 +21,14 @@ static double get_time_seconds(void) {
 }
 
 int main(void) {
-    VectorMap* map = buildVectorMap();
+    MapaVetor* mapa = criarMapaVetor();
 
-    assert(map != NULL);
-    assert(map->size == 0);
-    assert(map->capacity >= 10);
+    assert(mapa != NULL);
+    assert(mapa->tamanho == 0);
+    assert(mapa->capacidade >= 10);
 
-    char** keys = malloc(TOTAL_ITEMS * sizeof(char*));
-    assert(keys != NULL);
+    char** chaves = malloc(TOTAL_ITEMS * sizeof(char*));
+    assert(chaves != NULL);
 
     printf("\n");
     printf("Desempenho da busca - VectorMap\n");
@@ -41,42 +41,40 @@ int main(void) {
     printf("----------------------------------------------------------\n");
 
     for (int i = 0; i < TOTAL_ITEMS; i++) {
-        keys[i] = malloc(32);
-        assert(keys[i] != NULL);
+        chaves[i] = malloc(32);
+        assert(chaves[i] != NULL);
 
-        snprintf(keys[i], 32, "item-%d", i);
+        snprintf(chaves[i], 32, "item-%d", i);
 
-        addEntryVectorMap(map, keys[i], i);
+        adicionarEntradaMapaVetor(mapa, chaves[i], i);
 
-        /*
-         * A cada 100 elementos, mede o tempo das buscas.
-         */
         if ((i + 1) % BATCH_SIZE == 0) {
-            int number_of_searches = i + 1;
+            int numero_buscas = i + 1;
 
-            double start = get_time_seconds();
+            double inicio = get_time_seconds();
 
-            for (int j = 0; j < number_of_searches; j++) {
-                Entry* entry = searchEntryVectorMap(map, keys[j]);
+            for (int j = 0; j < numero_buscas; j++) {
+                Entrada* entrada = buscarEntradaMapaVetor(mapa, chaves[j]);
 
-                assert(entry != NULL);
-                assert(entry->value == j);
+                assert(entrada != NULL);
+                assert(entrada->valor == j);
             }
 
-            double end = get_time_seconds();
+            double fim = get_time_seconds();
 
-            double elapsed = end - start;
-            double average = elapsed / number_of_searches;
+            double tempo_decorrido = fim - inicio;
+            double media = tempo_decorrido / numero_buscas;
 
             printf("%10d %10d %15.9f %15.2f\n",
                    i + 1,
-                   number_of_searches,
-                   elapsed,
-                   average * 1e9);
+                   numero_buscas,
+                   tempo_decorrido,
+                   media * 1e9);
         }
     }
 
-    free(keys);
+    free(chaves);
+    liberarMapaVetor(mapa);
 
     printf("\n");
     printf("vectormap performance test: ok\n");

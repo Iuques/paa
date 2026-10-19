@@ -3,22 +3,22 @@
 
 #include "vectormap.h"
 
-typedef struct HashMap {
-    VectorMap** buckets;
-    int size;
-    int capacity;
-} HashMap;
+typedef struct MapaHash {
+    MapaVetor** baldes;
+    int tamanho;
+    int capacidade;
+} MapaHash;
 
-HashMap* buildHashMap();
+MapaHash* criarMapaHash(void);
 
-int hash(char* key);
+int calcularHash(char* chave);
 
-void addEntryHashMap(HashMap* map, char* name, int value);
+void adicionarEntradaMapaHash(MapaHash* mapa, char* nome, int valor);
 
-void doubleCapacityNowPlusUltraMegaBlasterHashMap(HashMap* map);
+void duplicarCapacidadeMapaHash(MapaHash* mapa);
 
-Entry* searchEntryHashMap(HashMap* map, char* name);
+Entrada* buscarEntradaMapaHash(MapaHash* mapa, char* nome);
 
-void removeEntryHashMap(HashMap* map, char* name);
+void removerEntradaMapaHash(MapaHash* mapa, char* nome);
 
 #endif

@@ -6,27 +6,27 @@
 #include "includes/binpacking.h"
 #include "includes/file.h"
 
-static void freeItems(VectorMap* items) {
-    if (items == NULL) {
+static void liberarItens(MapaVetor* itens) {
+    if (itens == NULL) {
         return;
     }
 
-    for (int i = 0; i < items->size; i++) {
-        free(items->entries[i].name);
+    for (int i = 0; i < itens->tamanho; i++) {
+        free(itens->entradas[i].nome);
     }
-    freeVectorMap(items);
+    liberarMapaVetor(itens);
 }
 
-static const char* getFileBasename(const char* path) {
-    if (path == NULL) {
+static const char* obterNomeArquivoBase(const char* caminho) {
+    if (caminho == NULL) {
         return NULL;
     }
 
-    const char* separator = strrchr(path, '/');
-    if (separator == NULL) {
-        return path;
+    const char* separador = strrchr(caminho, '/');
+    if (separador == NULL) {
+        return caminho;
     }
-    return separator + 1;
+    return separador + 1;
 }
 
 int main(int argc, char** argv) {
@@ -36,15 +36,14 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
 
-    int bin_capacity;
-    VectorMap* items = NULL;
-    FileStatus file_status =
-        readFalkenauerFile(argv[1], &bin_capacity, &items);
-    if (file_status != FILE_STATUS_SUCCESS) {
-        if (file_status == FILE_STATUS_OPEN_ERROR) {
+    int capacidade_caixa;
+    MapaVetor* itens = NULL;
+    StatusArquivo status_arquivo = lerArquivoFalkenauer(argv[1], &capacidade_caixa, &itens);
+    if (status_arquivo != STATUS_ARQUIVO_SUCESSO) {
+        if (status_arquivo == STATUS_ARQUIVO_ERRO_ABERTURA) {
             fprintf(stderr, "Erro: nao foi possivel abrir ou ler '%s'.\n",
                     argv[1]);
-        } else if (file_status == FILE_STATUS_INVALID_FORMAT) {
+        } else if (status_arquivo == STATUS_ARQUIVO_FORMATO_INVALIDO) {
             fprintf(stderr,
                     "Erro: arquivo deve conter quantidade, capacidade e exatamente essa quantidade de pesos positivos (com comentarios // opcionais).\n");
         } else {
@@ -53,72 +52,73 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
 
-    struct timespec start_time;
-    timespec_get(&start_time, TIME_UTC);
+    struct timespec tempo_inicial;
+    timespec_get(&tempo_inicial, TIME_UTC);
 
-    BinPacking* packing = NULL;
-    BinPackingStatus packing_status =
-        firstFitDecreasing(items, bin_capacity, &packing);
-    if (packing_status != BIN_PACKING_SUCCESS) {
-        if (packing_status == BIN_PACKING_INVALID_INPUT) {
+    Empacotamento* empacotamento = NULL;
+    StatusEmpacotamento status_empacotamento =
+        primeiroAjusteDecrescente(itens, capacidade_caixa, &empacotamento);
+    if (status_empacotamento != EMPACOTAMENTO_SUCESSO) {
+        if (status_empacotamento == EMPACOTAMENTO_ENTRADA_INVALIDA) {
             fprintf(stderr,
                     "Erro: arquivo contem capacidade ou pesos invalidos.\n");
         } else {
             fprintf(stderr,
                     "Erro: nao foi possivel alocar memoria para o empacotamento.\n");
         }
-        freeItems(items);
+        liberarItens(itens);
         return EXIT_FAILURE;
     }
 
-    file_status = writePackingFile(FILE_OUT_NAME, packing);
-    if (file_status != FILE_STATUS_SUCCESS) {
-        fprintf(stderr, "Erro: nao foi possivel escrever '%s'.\n", FILE_OUT_NAME);
-        freeBinPacking(packing);
-        freeItems(items);
+    status_arquivo = escreverArquivoEmpacotamento(NOME_ARQUIVO_SAIDA, empacotamento);
+    if (status_arquivo != STATUS_ARQUIVO_SUCESSO) {
+        fprintf(stderr, "Erro: nao foi possivel escrever '%s'.\n", NOME_ARQUIVO_SAIDA);
+        liberarEmpacotamento(empacotamento);
+        liberarItens(itens);
         return EXIT_FAILURE;
     }
 
-    struct timespec end_time;
-    timespec_get(&end_time, TIME_UTC);
-    long long elapsed_ns =
-        ((long long)end_time.tv_sec - (long long)start_time.tv_sec) *
+    struct timespec tempo_final;
+    timespec_get(&tempo_final, TIME_UTC);
+    long long tempo_decorrido_ns =
+        ((long long)tempo_final.tv_sec - (long long)tempo_inicial.tv_sec) *
             1000000000LL +
-        ((long long)end_time.tv_nsec - (long long)start_time.tv_nsec);
+        ((long long)tempo_final.tv_nsec - (long long)tempo_inicial.tv_nsec);
 
     printf("Empacotamento concluido: %d bins. Resultado salvo em %s\n",
-           packing->size, FILE_OUT_NAME);
-    printf("Tempo de execucao: %lld ns\n", elapsed_ns);
+           empacotamento->tamanho, NOME_ARQUIVO_SAIDA);
+    printf("Tempo de execucao: %lld ns\n", tempo_decorrido_ns);
 
     if (argc == 3) {
-        const char* input_name = getFileBasename(argv[1]);
-        int best_bins = -1;
-        file_status = readBestResultForFile(argv[2], input_name, &best_bins);
-        if (file_status == FILE_STATUS_SUCCESS) {
+        const char* nome_arquivo_entrada = obterNomeArquivoBase(argv[1]);
+        int melhores_caixas = -1;
+        status_arquivo = lerMelhorResultadoArquivo(argv[2], nome_arquivo_entrada, &melhores_caixas);
+        if (status_arquivo == STATUS_ARQUIVO_SUCESSO) {
             printf("Melhor resultado registrado para %s: %d bins\n",
-                   input_name, best_bins);
+                   nome_arquivo_entrada, melhores_caixas);
             printf("Diferenca em relacao ao melhor resultado: %d bins (%d - %d)\n",
-                   packing->size - best_bins, packing->size, best_bins);
-        } else if (file_status == FILE_STATUS_NOT_FOUND) {
+                   empacotamento->tamanho - melhores_caixas, empacotamento->tamanho,
+                   melhores_caixas);
+        } else if (status_arquivo == STATUS_ARQUIVO_NAO_ENCONTRADO) {
             printf("Nenhum melhor resultado encontrado para %s no arquivo %s.\n",
-                   input_name, argv[2]);
-        } else if (file_status == FILE_STATUS_OPEN_ERROR) {
+                   nome_arquivo_entrada, argv[2]);
+        } else if (status_arquivo == STATUS_ARQUIVO_ERRO_ABERTURA) {
             fprintf(stderr, "Erro: nao foi possivel abrir ou ler '%s'.\n",
                     argv[2]);
-            freeBinPacking(packing);
-            freeItems(items);
+            liberarEmpacotamento(empacotamento);
+            liberarItens(itens);
             return EXIT_FAILURE;
         } else {
             fprintf(stderr,
                     "Erro: arquivo de melhores resultados '%s' esta em formato invalido.\n",
                     argv[2]);
-            freeBinPacking(packing);
-            freeItems(items);
+            liberarEmpacotamento(empacotamento);
+            liberarItens(itens);
             return EXIT_FAILURE;
         }
     }
 
-    freeBinPacking(packing);
-    freeItems(items);
+    liberarEmpacotamento(empacotamento);
+    liberarItens(itens);
     return EXIT_SUCCESS;
 }

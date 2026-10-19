@@ -4,49 +4,49 @@
 #include "binpacking.h"
 
 int main(void) {
-    VectorMap* items = buildVectorMap();
-    assert(items != NULL);
-    addEntryVectorMap(items, "a", 6);
-    addEntryVectorMap(items, "b", 5);
-    addEntryVectorMap(items, "c", 5);
-    addEntryVectorMap(items, "d", 4);
-    addEntryVectorMap(items, "e", 4);
-    addEntryVectorMap(items, "f", 3);
-    addEntryVectorMap(items, "g", 3);
+    MapaVetor* itens = criarMapaVetor();
+    assert(itens != NULL);
+    adicionarEntradaMapaVetor(itens, "a", 6);
+    adicionarEntradaMapaVetor(itens, "b", 5);
+    adicionarEntradaMapaVetor(itens, "c", 5);
+    adicionarEntradaMapaVetor(itens, "d", 4);
+    adicionarEntradaMapaVetor(itens, "e", 4);
+    adicionarEntradaMapaVetor(itens, "f", 3);
+    adicionarEntradaMapaVetor(itens, "g", 3);
 
-    BinPacking* packing = NULL;
-    BinPackingStatus status = firstFitDecreasing(items, 10, &packing);
-    assert(status == BIN_PACKING_SUCCESS);
-    assert(packing != NULL);
-    assert(packing->size == 3);
-    assert(packing->bin_capacity == 10);
+    Empacotamento* empacotamento = NULL;
+    StatusEmpacotamento status = primeiroAjusteDecrescente(itens, 10, &empacotamento);
+    assert(status == EMPACOTAMENTO_SUCESSO);
+    assert(empacotamento != NULL);
+    assert(empacotamento->tamanho == 3);
+    assert(empacotamento->capacidade_caixa == 10);
 
-    int packed_items = 0;
-    for (int i = 0; i < packing->size; i++) {
-        int calculated_load = 0;
-        for (int j = 0; j < packing->bins[i]->size; j++) {
-            calculated_load += packing->bins[i]->entries[j].value;
-            packed_items++;
+    int itens_empacotados = 0;
+    for (int i = 0; i < empacotamento->tamanho; i++) {
+        int carga_calculada = 0;
+        for (int j = 0; j < empacotamento->caixas[i]->tamanho; j++) {
+            carga_calculada += empacotamento->caixas[i]->entradas[j].valor;
+            itens_empacotados++;
         }
-        assert(calculated_load == packing->loads[i]);
-        assert(calculated_load <= packing->bin_capacity);
+        assert(carga_calculada == empacotamento->cargas[i]);
+        assert(carga_calculada <= empacotamento->capacidade_caixa);
     }
-    assert(packed_items == items->size);
-    freeBinPacking(packing);
+    assert(itens_empacotados == itens->tamanho);
+    liberarEmpacotamento(empacotamento);
 
-    status = firstFitDecreasing(items, 0, &packing);
-    assert(status == BIN_PACKING_INVALID_INPUT);
-    assert(packing == NULL);
+    status = primeiroAjusteDecrescente(itens, 0, &empacotamento);
+    assert(status == EMPACOTAMENTO_ENTRADA_INVALIDA);
+    assert(empacotamento == NULL);
 
-    VectorMap* invalid_items = buildVectorMap();
-    assert(invalid_items != NULL);
-    addEntryVectorMap(invalid_items, "too-heavy", 11);
-    status = firstFitDecreasing(invalid_items, 10, &packing);
-    assert(status == BIN_PACKING_INVALID_INPUT);
-    assert(packing == NULL);
+    MapaVetor* itens_invalidos = criarMapaVetor();
+    assert(itens_invalidos != NULL);
+    adicionarEntradaMapaVetor(itens_invalidos, "too-heavy", 11);
+    status = primeiroAjusteDecrescente(itens_invalidos, 10, &empacotamento);
+    assert(status == EMPACOTAMENTO_ENTRADA_INVALIDA);
+    assert(empacotamento == NULL);
 
-    freeVectorMap(invalid_items);
-    freeVectorMap(items);
+    liberarMapaVetor(itens_invalidos);
+    liberarMapaVetor(itens);
     printf("binpacking tests: ok\n");
     return 0;
 }

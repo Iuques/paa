@@ -8,77 +8,77 @@
 #define TEST_INPUT "tests/bin/falkenauer_input.txt"
 #define TEST_OUTPUT "tests/bin/falkenauer_output.txt"
 
-static void freeItems(VectorMap* items) {
-    if (items == NULL) {
+static void liberarItens(MapaVetor* itens) {
+    if (itens == NULL) {
         return;
     }
-    for (int i = 0; i < items->size; i++) {
-        free(items->entries[i].name);
+    for (int i = 0; i < itens->tamanho; i++) {
+        free(itens->entradas[i].nome);
     }
-    freeVectorMap(items);
+    liberarMapaVetor(itens);
 }
 
 int main(void) {
-    FILE* input = fopen(TEST_INPUT, "w");
-    assert(input != NULL);
+    FILE* entrada = fopen(TEST_INPUT, "w");
+    assert(entrada != NULL);
     fputs("4 // item count\n"
           "10 // bin capacity\n"
           "6 // item weights\n"
           "5\n"
           "5\n"
-          "4\n", input);
-    assert(fclose(input) == 0);
+          "4\n", entrada);
+    assert(fclose(entrada) == 0);
 
-    int bin_capacity = 0;
-    VectorMap* items = NULL;
-    assert(readFalkenauerFile(TEST_INPUT, &bin_capacity, &items) ==
-           FILE_STATUS_SUCCESS);
-    assert(bin_capacity == 10);
-    assert(items != NULL);
-    assert(items->size == 4);
-    assert(strcmp(items->entries[0].name, "item-1") == 0);
-    assert(items->entries[3].value == 4);
+    int capacidade_caixa = 0;
+    MapaVetor* itens = NULL;
+    assert(lerArquivoFalkenauer(TEST_INPUT, &capacidade_caixa, &itens) ==
+           STATUS_ARQUIVO_SUCESSO);
+    assert(capacidade_caixa == 10);
+    assert(itens != NULL);
+    assert(itens->tamanho == 4);
+    assert(strcmp(itens->entradas[0].nome, "item-1") == 0);
+    assert(itens->entradas[3].valor == 4);
 
-    BinPacking* packing = NULL;
-    assert(firstFitDecreasing(items, bin_capacity, &packing) ==
-           BIN_PACKING_SUCCESS);
-    assert(packing->size == 2);
-    assert(writePackingFile(TEST_OUTPUT, packing) == FILE_STATUS_SUCCESS);
+    Empacotamento* empacotamento = NULL;
+    assert(primeiroAjusteDecrescente(itens, capacidade_caixa, &empacotamento) ==
+           EMPACOTAMENTO_SUCESSO);
+    assert(empacotamento->tamanho == 2);
+    assert(escreverArquivoEmpacotamento(TEST_OUTPUT, empacotamento) == STATUS_ARQUIVO_SUCESSO);
 
-    FILE* output = fopen(TEST_OUTPUT, "r");
-    assert(output != NULL);
-    char result[256];
-    size_t bytes_read = fread(result, 1, sizeof(result) - 1, output);
-    result[bytes_read] = '\0';
-    assert(fclose(output) == 0);
-    assert(strstr(result, "Bins utilizados: 2") != NULL);
-    assert(strstr(result, "item-1 (6)") != NULL);
+    FILE* saida = fopen(TEST_OUTPUT, "r");
+    assert(saida != NULL);
+    char resultado[256];
+    size_t bytes_lidos = fread(resultado, 1, sizeof(resultado) - 1, saida);
+    resultado[bytes_lidos] = '\0';
+    assert(fclose(saida) == 0);
+    assert(strstr(resultado, "Bins utilizados: 2") != NULL);
+    assert(strstr(resultado, "item-1 (6)") != NULL);
 
-    const char* best_results = "tests/bin/best_results.txt";
-    FILE* best = fopen(best_results, "w");
-    assert(best != NULL);
+    const char* melhores_resultados = "tests/bin/best_results.txt";
+    FILE* melhores = fopen(melhores_resultados, "w");
+    assert(melhores != NULL);
     fputs("example.txt\t2\n"
           "falkenauer_input.txt\t1\n",
-          best);
-    assert(fclose(best) == 0);
-    int best_bins = -1;
-    assert(readBestResultForFile(best_results, "falkenauer_input.txt",
-                                &best_bins) == FILE_STATUS_SUCCESS);
-    assert(best_bins == 1);
-    assert(readBestResultForFile(best_results, "missing.txt", &best_bins) ==
-           FILE_STATUS_NOT_FOUND);
-    assert(remove(best_results) == 0);
+          melhores);
+    assert(fclose(melhores) == 0);
+    int melhores_caixas = -1;
+    assert(lerMelhorResultadoArquivo(melhores_resultados, "falkenauer_input.txt",
+                                   &melhores_caixas) == STATUS_ARQUIVO_SUCESSO);
+    assert(melhores_caixas == 1);
+    assert(lerMelhorResultadoArquivo(melhores_resultados, "missing.txt",
+                                   &melhores_caixas) == STATUS_ARQUIVO_NAO_ENCONTRADO);
+    assert(remove(melhores_resultados) == 0);
 
-    freeBinPacking(packing);
-    freeItems(items);
+    liberarEmpacotamento(empacotamento);
+    liberarItens(itens);
 
-    input = fopen(TEST_INPUT, "w");
-    assert(input != NULL);
-    fputs("2\n10\n6\n", input);
-    assert(fclose(input) == 0);
-    assert(readFalkenauerFile(TEST_INPUT, &bin_capacity, &items) ==
-           FILE_STATUS_INVALID_FORMAT);
-    assert(items == NULL);
+    entrada = fopen(TEST_INPUT, "w");
+    assert(entrada != NULL);
+    fputs("2\n10\n6\n", entrada);
+    assert(fclose(entrada) == 0);
+    assert(lerArquivoFalkenauer(TEST_INPUT, &capacidade_caixa, &itens) ==
+           STATUS_ARQUIVO_FORMATO_INVALIDO);
+    assert(itens == NULL);
 
     assert(remove(TEST_INPUT) == 0);
     assert(remove(TEST_OUTPUT) == 0);

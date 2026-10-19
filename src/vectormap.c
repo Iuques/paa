@@ -2,90 +2,95 @@
 #include <stdlib.h>
 #include <string.h>
 
-VectorMap* buildVectorMap(void) {
-    VectorMap* map = malloc(sizeof(VectorMap));
-    if (map == NULL) {
+// esse mapa e simples: guarda entradas em vetor e cresce quando necessario.
+// nao e o mais elegante, mas funciona bem para experimentos e testes.
+MapaVetor* criarMapaVetor(void) {
+    MapaVetor* mapa = malloc(sizeof(MapaVetor));
+    if (mapa == NULL) {
         return NULL;
     }
 
-    map->capacity = 10;
-    map->size = 0;
-    map->entries = malloc((size_t)map->capacity * sizeof(Entry));
+    mapa->capacidade = 10;
+    mapa->tamanho = 0;
+    mapa->entradas = malloc((size_t)mapa->capacidade * sizeof(Entrada));
 
-    if (map->entries == NULL) {
-        free(map);
+    if (mapa->entradas == NULL) {
+        free(mapa);
         return NULL;
     }
 
-    return map;
+    return mapa;
 }
 
-void freeVectorMap(VectorMap* map) {
-    if (map == NULL) {
+void liberarMapaVetor(MapaVetor* mapa) {
+    if (mapa == NULL) {
         return;
     }
 
-    free(map->entries);
-    free(map);
+    free(mapa->entradas);
+    free(mapa);
 }
 
-void addEntryVectorMap(VectorMap* map, char* name, int value) {
-    if (map == NULL || name == NULL) {
+void adicionarEntradaMapaVetor(MapaVetor* mapa, char* nome, int valor) {
+    if (mapa == NULL || nome == NULL) {
         return;
     }
 
-    if (map->size == map->capacity) {
-        doubleCapacityNowPlusUltraMegaBlasterVectorMap(map);
-        if (map->size == map->capacity) {
+    // quando o vetor chega no limite, a gente dobra a capacidade e segue em frente.
+    // sem esse passo, a proxima insercao ia estourar o array.
+    if (mapa->tamanho == mapa->capacidade) {
+        duplicarCapacidadeMapaVetor(mapa);
+        if (mapa->tamanho == mapa->capacidade) {
             return;
         }
     }
 
-    map->entries[map->size] = buildEntry(name, value);
-    map->size++;
+    mapa->entradas[mapa->tamanho] = criarEntrada(nome, valor);
+    mapa->tamanho++;
 }
 
-void doubleCapacityNowPlusUltraMegaBlasterVectorMap(VectorMap* map) {
-    if (map == NULL) {
+void duplicarCapacidadeMapaVetor(MapaVetor* mapa) {
+    if (mapa == NULL) {
         return;
     }
 
-    int newCapacity = map->capacity > 0 ? map->capacity * 2 : 10;
-    Entry* newEntries = realloc(map->entries, (size_t)newCapacity * sizeof(Entry));
+    int nova_capacidade = mapa->capacidade > 0 ? mapa->capacidade * 2 : 10;
+    Entrada* novas_entradas = realloc(mapa->entradas,
+                                     (size_t)nova_capacidade * sizeof(Entrada));
 
-    if (newEntries == NULL) {
+    if (novas_entradas == NULL) {
         return;
     }
 
-    map->entries = newEntries;
-    map->capacity = newCapacity;
+    mapa->entradas = novas_entradas;
+    mapa->capacidade = nova_capacidade;
 }
 
-Entry* searchEntryVectorMap(VectorMap* map, char* name) {
-    if (map == NULL || name == NULL) {
+Entrada* buscarEntradaMapaVetor(MapaVetor* mapa, char* nome) {
+    if (mapa == NULL || nome == NULL) {
         return NULL;
     }
 
-    for (int i = 0; i < map->size; i++) {
-        if (strcmp(map->entries[i].name, name) == 0) {
-            return &map->entries[i];
+    for (int i = 0; i < mapa->tamanho; i++) {
+        if (strcmp(mapa->entradas[i].nome, nome) == 0) {
+            return &mapa->entradas[i];
         }
     }
 
     return NULL;
 }
 
-void removeEntryVectorMap(VectorMap* map, char* name) {
-    if (map == NULL || name == NULL) {
+void removerEntradaMapaVetor(MapaVetor* mapa, char* nome) {
+    if (mapa == NULL || nome == NULL) {
         return;
     }
 
-    for (int i = 0; i < map->size; i++) {
-        if (strcmp(map->entries[i].name, name) == 0) {
-            for (int j = i; j < map->size - 1; j++) {
-                map->entries[j] = map->entries[j + 1];
+    for (int i = 0; i < mapa->tamanho; i++) {
+        if (strcmp(mapa->entradas[i].nome, nome) == 0) {
+            for (int j = i; j < mapa->tamanho - 1; j++) {
+                mapa->entradas[j] = mapa->entradas[j + 1];
             }
-            map->size--;
+            mapa->tamanho--;
             return;
         }
     }

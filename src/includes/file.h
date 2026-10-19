@@ -3,23 +3,25 @@
 
 #include "binpacking.h"
 
-#define FILE_OUT_NAME "output.txt"
+#define NOME_ARQUIVO_SAIDA "output.txt"
 
-typedef enum FileStatus {
-    FILE_STATUS_SUCCESS,
-    FILE_STATUS_OPEN_ERROR,
-    FILE_STATUS_INVALID_FORMAT,
-    FILE_STATUS_ALLOCATION_ERROR,
-    FILE_STATUS_WRITE_ERROR,
-    FILE_STATUS_NOT_FOUND
-} FileStatus;
+typedef enum StatusArquivo {
+    STATUS_ARQUIVO_SUCESSO,
+    STATUS_ARQUIVO_ERRO_ABERTURA,
+    STATUS_ARQUIVO_FORMATO_INVALIDO,
+    STATUS_ARQUIVO_ERRO_ALOCACAO,
+    STATUS_ARQUIVO_ERRO_ESCRITA,
+    STATUS_ARQUIVO_NAO_ENCONTRADO
+} StatusArquivo;
 
-FileStatus readFalkenauerFile(const char* path, int* bin_capacity,
-                              VectorMap** items);
+StatusArquivo lerArquivoFalkenauer(const char* caminho, int* capacidade_caixa,
+                                   MapaVetor** itens);
 
-FileStatus readBestResultForFile(const char* path, const char* file_name,
-                                int* best_bins);
+StatusArquivo lerMelhorResultadoArquivo(const char* caminho,
+                                       const char* nome_arquivo,
+                                       int* melhores_caixas);
 
-FileStatus writePackingFile(const char* path, const BinPacking* packing);
+StatusArquivo escreverArquivoEmpacotamento(const char* caminho,
+                                          const Empacotamento* empacotamento);
 
 #endif

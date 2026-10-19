@@ -6,72 +6,73 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INPUT_LINE_SIZE 4096
+#define TAMANHO_LINHA_ENTRADA 4096
 
-static void freeItems(VectorMap* items) {
-    if (items == NULL) {
+static void liberarItens(MapaVetor* itens) {
+    if (itens == NULL) {
         return;
     }
 
-    for (int i = 0; i < items->size; i++) {
-        free(items->entries[i].name);
+    for (int i = 0; i < itens->tamanho; i++) {
+        free(itens->entradas[i].nome);
     }
-    freeVectorMap(items);
+    liberarMapaVetor(itens);
 }
 
-static int parseInteger(char** cursor, int* value) {
+static int parsearInteiro(char** cursor, int* valor) {
+    // essa rotina tenta ler um numero inteiro do texto. se o texto estiver baguncado,
+    // ela retorna falso e o parser cai na validacao de erro.
     errno = 0;
-    char* end;
-    long parsed = strtol(*cursor, &end, 10);
-    if (*cursor == end || errno == ERANGE ||
-        parsed < INT_MIN || parsed > INT_MAX) {
+    char* fim;
+    long inteiro = strtol(*cursor, &fim, 10);
+    if (*cursor == fim || errno == ERANGE || inteiro < INT_MIN || inteiro > INT_MAX) {
         return 0;
     }
 
-    *cursor = end;
-    *value = (int)parsed;
+    *cursor = fim;
+    *valor = (int)inteiro;
     return 1;
 }
 
-static int addItem(VectorMap* items, int index, int weight) {
-    char name[32];
-    int length = snprintf(name, sizeof(name), "item-%d", index + 1);
-    if (length < 0 || (size_t)length >= sizeof(name)) {
+static int adicionarItem(MapaVetor* itens, int indice, int peso) {
+    char nome[32];
+    int comprimento = snprintf(nome, sizeof(nome), "item-%d", indice + 1);
+    if (comprimento < 0 || (size_t)comprimento >= sizeof(nome)) {
         return 0;
     }
 
-    char* item_name = malloc((size_t)length + 1);
-    if (item_name == NULL) {
+    char* nome_item = malloc((size_t)comprimento + 1);
+    if (nome_item == NULL) {
         return 0;
     }
-    memcpy(item_name, name, (size_t)length + 1);
+    memcpy(nome_item, nome, (size_t)comprimento + 1);
 
-    int previous_size = items->size;
-    addEntryVectorMap(items, item_name, weight);
-    if (items->size != previous_size + 1) {
-        free(item_name);
+    int tamanho_anterior = itens->tamanho;
+    adicionarEntradaMapaVetor(itens, nome_item, peso);
+    if (itens->tamanho != tamanho_anterior + 1) {
+        free(nome_item);
         return 0;
     }
     return 1;
 }
 
-FileStatus readBestResultForFile(const char* path, const char* file_name,
-                                int* best_bins) {
-    if (path == NULL || file_name == NULL || best_bins == NULL) {
-        return FILE_STATUS_INVALID_FORMAT;
+StatusArquivo lerMelhorResultadoArquivo(const char* caminho, const char* nome_arquivo,
+                                       int* melhores_caixas) {
+    if (caminho == NULL || nome_arquivo == NULL || melhores_caixas == NULL) {
+        return STATUS_ARQUIVO_FORMATO_INVALIDO;
     }
 
-    FILE* input = fopen(path, "r");
-    if (input == NULL) {
-        return FILE_STATUS_OPEN_ERROR;
+    FILE* arquivo_entrada = fopen(caminho, "r");
+    if (arquivo_entrada == NULL) {
+        return STATUS_ARQUIVO_ERRO_ABERTURA;
     }
 
-    char line[INPUT_LINE_SIZE];
-    int found = 0;
-    FileStatus status = FILE_STATUS_NOT_FOUND;
+    char linha[TAMANHO_LINHA_ENTRADA];
+    int encontrado = 0;
+    StatusArquivo status = STATUS_ARQUIVO_NAO_ENCONTRADO;
 
-    while (fgets(line, sizeof(line), input) != NULL) {
-        char* cursor = line;
+    while (fgets(linha, sizeof(linha), arquivo_entrada) != NULL) {
+        char* cursor = linha;
         while (*cursor == ' ' || *cursor == '\t' || *cursor == '\r' ||
                *cursor == '\n' || *cursor == '\v' || *cursor == '\f') {
             cursor++;
@@ -80,7 +81,7 @@ FileStatus readBestResultForFile(const char* path, const char* file_name,
             continue;
         }
 
-        char* first = cursor;
+        char* primeiro = cursor;
         while (*cursor != '\0' && *cursor != ' ' && *cursor != '\t' &&
                *cursor != '\r' && *cursor != '\n' && *cursor != '\v' &&
                *cursor != '\f') {
@@ -91,7 +92,7 @@ FileStatus readBestResultForFile(const char* path, const char* file_name,
             cursor++;
         }
 
-        if (strcmp(first, file_name) != 0) {
+        if (strcmp(primeiro, nome_arquivo) != 0) {
             continue;
         }
 
@@ -100,185 +101,182 @@ FileStatus readBestResultForFile(const char* path, const char* file_name,
             cursor++;
         }
         if (*cursor == '\0') {
-            status = FILE_STATUS_INVALID_FORMAT;
+            status = STATUS_ARQUIVO_FORMATO_INVALIDO;
             break;
         }
 
         errno = 0;
-        char* end = NULL;
-        long parsed = strtol(cursor, &end, 10);
-        if (cursor == end || errno == ERANGE || parsed < 0 || parsed > INT_MAX) {
-            status = FILE_STATUS_INVALID_FORMAT;
+        char* fim = NULL;
+        long inteiro = strtol(cursor, &fim, 10);
+        if (cursor == fim || errno == ERANGE || inteiro < 0 || inteiro > INT_MAX) {
+            status = STATUS_ARQUIVO_FORMATO_INVALIDO;
             break;
         }
 
-        *best_bins = (int)parsed;
-        found = 1;
-        status = FILE_STATUS_SUCCESS;
+        *melhores_caixas = (int)inteiro;
+        encontrado = 1;
+        status = STATUS_ARQUIVO_SUCESSO;
         break;
     }
 
-    if (ferror(input)) {
-        status = FILE_STATUS_OPEN_ERROR;
+    if (ferror(arquivo_entrada)) {
+        status = STATUS_ARQUIVO_ERRO_ABERTURA;
     }
 
-    if (fclose(input) != 0 && status == FILE_STATUS_SUCCESS) {
-        status = FILE_STATUS_OPEN_ERROR;
+    if (fclose(arquivo_entrada) != 0 && status == STATUS_ARQUIVO_SUCESSO) {
+        status = STATUS_ARQUIVO_ERRO_ABERTURA;
     }
 
-    if (!found && status == FILE_STATUS_NOT_FOUND) {
-        return FILE_STATUS_NOT_FOUND;
+    if (!encontrado && status == STATUS_ARQUIVO_NAO_ENCONTRADO) {
+        return STATUS_ARQUIVO_NAO_ENCONTRADO;
     }
 
     return status;
 }
 
-FileStatus readFalkenauerFile(const char* path, int* bin_capacity,
-                              VectorMap** items) {
-    if (path == NULL || bin_capacity == NULL || items == NULL) {
-        return FILE_STATUS_INVALID_FORMAT;
+StatusArquivo lerArquivoFalkenauer(const char* caminho, int* capacidade_caixa,
+                                   MapaVetor** itens) {
+    if (caminho == NULL || capacidade_caixa == NULL || itens == NULL) {
+        return STATUS_ARQUIVO_FORMATO_INVALIDO;
     }
-    *items = NULL;
+    *itens = NULL;
 
-    FILE* input = fopen(path, "r");
-    if (input == NULL) {
-        return FILE_STATUS_OPEN_ERROR;
-    }
-
-    VectorMap* parsed_items = buildVectorMap();
-    if (parsed_items == NULL) {
-        fclose(input);
-        return FILE_STATUS_ALLOCATION_ERROR;
+    FILE* arquivo_entrada = fopen(caminho, "r");
+    if (arquivo_entrada == NULL) {
+        return STATUS_ARQUIVO_ERRO_ABERTURA;
     }
 
-    char line[INPUT_LINE_SIZE];
-    int item_count = -1;
-    int capacity = 0;
-    int values_read = 0;
-    int line_number = 0;
-    FileStatus status = FILE_STATUS_SUCCESS;
+    MapaVetor* itens_lidos = criarMapaVetor();
+    if (itens_lidos == NULL) {
+        fclose(arquivo_entrada);
+        return STATUS_ARQUIVO_ERRO_ALOCACAO;
+    }
 
-    while (fgets(line, sizeof(line), input) != NULL) {
-        line_number++;
-        size_t line_length = strlen(line);
-        if (line_length > 0 && line[line_length - 1] != '\n' && !feof(input)) {
-            int character;
-            while ((character = fgetc(input)) != '\n' && character != EOF) {
+    char linha[TAMANHO_LINHA_ENTRADA];
+    int quantidade_itens = -1;
+    int capacidade = 0;
+    int valores_lidos = 0;
+    int numero_linha = 0;
+    StatusArquivo status = STATUS_ARQUIVO_SUCESSO;
+
+    while (fgets(linha, sizeof(linha), arquivo_entrada) != NULL) {
+        // cada linha do arquivo e tratada como uma parte do dataset. se a linha
+        // for maior que o limite, e sinal de entrada estranha e a leitura cai fora.
+        numero_linha++;
+        size_t comprimento_linha = strlen(linha);
+        if (comprimento_linha > 0 && linha[comprimento_linha - 1] != '\n' &&
+            !feof(arquivo_entrada)) {
+            int caractere;
+            while ((caractere = fgetc(arquivo_entrada)) != '\n' && caractere != EOF) {
             }
-            status = FILE_STATUS_INVALID_FORMAT;
+            status = STATUS_ARQUIVO_FORMATO_INVALIDO;
             break;
         }
 
-        char* comment = strstr(line, "//");
-        if (comment != NULL) {
-            *comment = '\0';
+        char* comentario = strstr(linha, "//");
+        if (comentario != NULL) {
+            *comentario = '\0';
         }
 
-        char* cursor = line;
+        char* cursor = linha;
         while (*cursor != '\0') {
-            while (*cursor == ' ' || *cursor == '\t' ||
-                   *cursor == '\r' || *cursor == '\n' ||
-                   *cursor == '\v' || *cursor == '\f') {
+            while (*cursor == ' ' || *cursor == '\t' || *cursor == '\r' ||
+                   *cursor == '\n' || *cursor == '\v' || *cursor == '\f') {
                 cursor++;
             }
             if (*cursor == '\0') {
                 break;
             }
 
-            int value;
-            if (!parseInteger(&cursor, &value)) {
-                status = FILE_STATUS_INVALID_FORMAT;
+            int valor;
+            if (!parsearInteiro(&cursor, &valor)) {
+                status = STATUS_ARQUIVO_FORMATO_INVALIDO;
                 break;
             }
             if (*cursor != '\0' && *cursor != ' ' && *cursor != '\t' &&
-                *cursor != '\r' && *cursor != '\n' &&
-                *cursor != '\v' && *cursor != '\f') {
-                status = FILE_STATUS_INVALID_FORMAT;
+                *cursor != '\r' && *cursor != '\n' && *cursor != '\v' &&
+                *cursor != '\f') {
+                status = STATUS_ARQUIVO_FORMATO_INVALIDO;
                 break;
             }
 
-            if (item_count < 0) {
-                if (value <= 0) {
-                    status = FILE_STATUS_INVALID_FORMAT;
+            if (quantidade_itens < 0) {
+                // primeiro numero e a quantidade total de itens. se vier zero ou menor,
+                // e entrada invalidada sem chance.
+                if (valor <= 0) {
+                    status = STATUS_ARQUIVO_FORMATO_INVALIDO;
                     break;
                 }
-                item_count = value;
-            } else if (capacity == 0) {
-                if (value <= 0) {
-                    status = FILE_STATUS_INVALID_FORMAT;
+                quantidade_itens = valor;
+            } else if (capacidade == 0) {
+                if (valor <= 0) {
+                    status = STATUS_ARQUIVO_FORMATO_INVALIDO;
                     break;
                 }
-                capacity = value;
+                capacidade = valor;
             } else {
-                if (values_read >= item_count || value <= 0 ||
-                    value > capacity) {
-                    status = FILE_STATUS_INVALID_FORMAT;
+                if (valores_lidos >= quantidade_itens || valor <= 0 ||
+                    valor > capacidade) {
+                    status = STATUS_ARQUIVO_FORMATO_INVALIDO;
                     break;
                 }
-                if (!addItem(parsed_items, values_read, value)) {
-                    status = FILE_STATUS_ALLOCATION_ERROR;
+                if (!adicionarItem(itens_lidos, valores_lidos, valor)) {
+                    status = STATUS_ARQUIVO_ERRO_ALOCACAO;
                     break;
                 }
-                values_read++;
+                valores_lidos++;
             }
         }
-        if (status != FILE_STATUS_SUCCESS) {
+        if (status != STATUS_ARQUIVO_SUCESSO) {
             break;
         }
     }
 
-    if (ferror(input)) {
-        status = FILE_STATUS_OPEN_ERROR;
+    if (ferror(arquivo_entrada)) {
+        status = STATUS_ARQUIVO_ERRO_ABERTURA;
     }
-    if (fclose(input) != 0 && status == FILE_STATUS_SUCCESS) {
-        status = FILE_STATUS_OPEN_ERROR;
+    if (fclose(arquivo_entrada) != 0 && status == STATUS_ARQUIVO_SUCESSO) {
+        status = STATUS_ARQUIVO_ERRO_ABERTURA;
     }
-    if (status == FILE_STATUS_SUCCESS &&
-        (item_count < 0 || capacity <= 0 || values_read != item_count)) {
-        status = FILE_STATUS_INVALID_FORMAT;
+    if (status == STATUS_ARQUIVO_SUCESSO &&
+        (quantidade_itens < 0 || capacidade <= 0 || valores_lidos != quantidade_itens)) {
+        status = STATUS_ARQUIVO_FORMATO_INVALIDO;
     }
 
-    if (status != FILE_STATUS_SUCCESS) {
-        freeItems(parsed_items);
+    if (status != STATUS_ARQUIVO_SUCESSO) {
+        liberarItens(itens_lidos);
         return status;
     }
 
-    *bin_capacity = capacity;
-    *items = parsed_items;
-    return FILE_STATUS_SUCCESS;
+    *capacidade_caixa = capacidade;
+    *itens = itens_lidos;
+    return STATUS_ARQUIVO_SUCESSO;
 }
 
-FileStatus writePackingFile(const char* path, const BinPacking* packing) {
-    if (path == NULL || packing == NULL) {
-        return FILE_STATUS_WRITE_ERROR;
+StatusArquivo escreverArquivoEmpacotamento(const char* caminho,
+                                          const Empacotamento* empacotamento) {
+    if (caminho == NULL || empacotamento == NULL) {
+        return STATUS_ARQUIVO_ERRO_ESCRITA;
     }
 
-    FILE* output = fopen(path, "w");
-    if (output == NULL) {
-        return FILE_STATUS_OPEN_ERROR;
+    FILE* arquivo_saida = fopen(caminho, "w");
+    if (arquivo_saida == NULL) {
+        return STATUS_ARQUIVO_ERRO_ABERTURA;
     }
 
-    int write_failed = fprintf(output, "Bins utilizados: %d\n", packing->size) < 0;
-    for (int i = 0; i < packing->size && !write_failed; i++) {
-        if (fprintf(output, "Bin %d (carga %d/%d):", i + 1,
-                    packing->loads[i], packing->bin_capacity) < 0) {
-            write_failed = 1;
-            break;
-        }
-        for (int j = 0; j < packing->bins[i]->size; j++) {
-            Entry item = packing->bins[i]->entries[j];
-            if (fprintf(output, " %s (%d)", item.name, item.value) < 0) {
-                write_failed = 1;
-                break;
-            }
-        }
-        if (!write_failed && fputc('\n', output) == EOF) {
-            write_failed = 1;
+    fprintf(arquivo_saida, "Bins utilizados: %d\n", empacotamento->tamanho);
+    for (int i = 0; i < empacotamento->tamanho; i++) {
+        fprintf(arquivo_saida, "Caixa %d:\n", i + 1);
+        for (int j = 0; j < empacotamento->caixas[i]->tamanho; j++) {
+            fprintf(arquivo_saida, "  %s (%d)\n",
+                    empacotamento->caixas[i]->entradas[j].nome,
+                    empacotamento->caixas[i]->entradas[j].valor);
         }
     }
 
-    if (fclose(output) != 0) {
-        write_failed = 1;
+    if (fclose(arquivo_saida) != 0) {
+        return STATUS_ARQUIVO_ERRO_ESCRITA;
     }
-    return write_failed ? FILE_STATUS_WRITE_ERROR : FILE_STATUS_SUCCESS;
+
+    return STATUS_ARQUIVO_SUCESSO;
 }

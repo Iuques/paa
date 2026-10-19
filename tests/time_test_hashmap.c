@@ -21,51 +21,44 @@ static double get_time_seconds(void) {
 }
 
 int main(void) {
-    HashMap* map = buildHashMap();
+    MapaHash* mapa = criarMapaHash();
 
-    assert(map != NULL);
-    assert(map->size == 0);
-    assert(map->capacity > 0);
+    assert(mapa != NULL);
+    assert(mapa->tamanho == 0);
+    assert(mapa->capacidade > 0);
 
-    /*
-     * Testes funcionais
-     */
-    addEntryHashMap(map, "alpha", 10);
-    addEntryHashMap(map, "beta", 20);
-    addEntryHashMap(map, "gamma", 30);
+    adicionarEntradaMapaHash(mapa, "alpha", 10);
+    adicionarEntradaMapaHash(mapa, "beta", 20);
+    adicionarEntradaMapaHash(mapa, "gamma", 30);
 
-    assert(map->size == 3);
+    assert(mapa->tamanho == 3);
 
-    Entry* found = searchEntryHashMap(map, "beta");
-    assert(found != NULL);
-    assert(strcmp(found->name, "beta") == 0);
-    assert(found->value == 20);
+    Entrada* encontrado = buscarEntradaMapaHash(mapa, "beta");
+    assert(encontrado != NULL);
+    assert(strcmp(encontrado->nome, "beta") == 0);
+    assert(encontrado->valor == 20);
 
-    assert(searchEntryHashMap(map, "missing") == NULL);
+    assert(buscarEntradaMapaHash(mapa, "missing") == NULL);
 
-    removeEntryHashMap(map, "beta");
-    assert(map->size == 2);
-    assert(searchEntryHashMap(map, "beta") == NULL);
+    removerEntradaMapaHash(mapa, "beta");
+    assert(mapa->tamanho == 2);
+    assert(buscarEntradaMapaHash(mapa, "beta") == NULL);
 
-    addEntryHashMap(map, "alpha", 99);
+    adicionarEntradaMapaHash(mapa, "alpha", 99);
 
-    found = searchEntryHashMap(map, "alpha");
-    assert(found != NULL);
-    assert(found->value == 99);
+    encontrado = buscarEntradaMapaHash(mapa, "alpha");
+    assert(encontrado != NULL);
+    assert(encontrado->valor == 99);
 
-    int hash_alpha = hash("alpha");
-    int hash_beta = hash("beta");
+    int hash_alpha = calcularHash("alpha");
+    int hash_beta = calcularHash("beta");
 
     assert(hash_alpha != -1);
     assert(hash_beta != -1);
     assert(hash_alpha != hash_beta);
 
-    /*
-     * Teste de desempenho
-     */
-
-    char** keys = malloc(TOTAL_ITEMS * sizeof(char*));
-    assert(keys != NULL);
+    char** chaves = malloc(TOTAL_ITEMS * sizeof(char*));
+    assert(chaves != NULL);
 
     printf("\n");
     printf("Desempenho da busca\n");
@@ -78,48 +71,39 @@ int main(void) {
     printf("----------------------------------------------------------\n");
 
     for (int i = 0; i < TOTAL_ITEMS; i++) {
-        keys[i] = malloc(32);
-        assert(keys[i] != NULL);
+        chaves[i] = malloc(32);
+        assert(chaves[i] != NULL);
 
-        snprintf(keys[i], 32, "item-%d", i);
+        snprintf(chaves[i], 32, "item-%d", i);
 
-        addEntryHashMap(map, keys[i], i);
+        adicionarEntradaMapaHash(mapa, chaves[i], i);
 
-        /*
-         * A cada 100 elementos, mede as buscas.
-         */
         if ((i + 1) % BATCH_SIZE == 0) {
-            int number_of_searches = i + 1;
+            int numero_buscas = i + 1;
 
-            double start = get_time_seconds();
+            double inicio = get_time_seconds();
 
-            for (int j = 0; j < number_of_searches; j++) {
-                Entry* entry = searchEntryHashMap(map, keys[j]);
+            for (int j = 0; j < numero_buscas; j++) {
+                Entrada* entrada = buscarEntradaMapaHash(mapa, chaves[j]);
 
-                assert(entry != NULL);
-                assert(entry->value == j);
+                assert(entrada != NULL);
+                assert(entrada->valor == j);
             }
 
-            double end = get_time_seconds();
+            double fim = get_time_seconds();
 
-            double elapsed = end - start;
-            double average = elapsed / number_of_searches;
+            double tempo_decorrido = fim - inicio;
+            double media = tempo_decorrido / numero_buscas;
 
             printf("%10d %10d %15.9f %15.2f\n",
                    i + 1,
-                   number_of_searches,
-                   elapsed,
-                   average * 1e9);
+                   numero_buscas,
+                   tempo_decorrido,
+                   media * 1e9);
         }
     }
 
-    /*
-     * Libera as chaves.
-     *
-     * Só faça isso se o seu HashMap NÃO for responsável
-     * por liberar os nomes das entradas.
-     */
-    free(keys);
+    free(chaves);
 
     printf("\n");
     printf("hashmap tests: ok\n");

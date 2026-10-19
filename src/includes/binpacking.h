@@ -3,22 +3,23 @@
 
 #include "vectormap.h"
 
-typedef struct BinPacking {
-    VectorMap** bins;
-    int* loads;
-    int size;
-    int bin_capacity;
-} BinPacking;
+typedef struct Empacotamento {
+    MapaVetor** caixas;
+    int* cargas;
+    int tamanho;
+    int capacidade_caixa;
+} Empacotamento;
 
-typedef enum BinPackingStatus {
-    BIN_PACKING_SUCCESS,
-    BIN_PACKING_INVALID_INPUT,
-    BIN_PACKING_ALLOCATION_FAILURE
-} BinPackingStatus;
+typedef enum StatusEmpacotamento {
+    EMPACOTAMENTO_SUCESSO,
+    EMPACOTAMENTO_ENTRADA_INVALIDA,
+    EMPACOTAMENTO_ERRO_ALOCACAO
+} StatusEmpacotamento;
 
-BinPackingStatus firstFitDecreasing(const VectorMap* items, int bin_capacity,
-                                    BinPacking** result);
+StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
+                                             int capacidade_caixa,
+                                             Empacotamento** resultado);
 
-void freeBinPacking(BinPacking* packing);
+void liberarEmpacotamento(Empacotamento* empacotamento);
 
 #endif

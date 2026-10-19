@@ -2,133 +2,141 @@
 #include <stdlib.h>
 #include <string.h>
 
-HashMap* buildHashMap(void) {
-    HashMap* map = malloc(sizeof(HashMap));
-    if (map == NULL) {
+// mapa hash e um conjunto de baldes. cada balde guarda itens com valor
+// parecido no hash, isso ajuda a achar rapido sem varrer tudo.
+MapaHash* criarMapaHash(void) {
+    MapaHash* mapa = malloc(sizeof(MapaHash));
+    if (mapa == NULL) {
         return NULL;
     }
 
-    map->capacity = 10;
-    map->size = 0;
-    map->buckets = calloc((size_t)map->capacity, sizeof(VectorMap*));
+    mapa->capacidade = 10;
+    mapa->tamanho = 0;
+    mapa->baldes = calloc((size_t)mapa->capacidade, sizeof(MapaVetor*));
 
-    if (map->buckets == NULL) {
-        free(map);
+    if (mapa->baldes == NULL) {
+        free(mapa);
         return NULL;
     }
 
-    for (int i = 0; i < map->capacity; i++) {
-        map->buckets[i] = buildVectorMap();
+    for (int i = 0; i < mapa->capacidade; i++) {
+        mapa->baldes[i] = criarMapaVetor();
     }
 
-    return map;
+    return mapa;
 }
 
-int hash(char* key) {
-    if (key == NULL || key[0] == '\0') {
+int calcularHash(char* chave) {
+    if (chave == NULL || chave[0] == '\0') {
         return -1;
     }
 
-    unsigned long hash_value = 5381;
-    for (const unsigned char* p = (const unsigned char*)key; *p != '\0'; p++) {
-        hash_value = ((hash_value << 5) + hash_value) + *p;
+    unsigned long valor_hash = 5381;
+    for (const unsigned char* ponteiro = (const unsigned char*)chave;
+         *ponteiro != '\0'; ponteiro++) {
+        valor_hash = ((valor_hash << 5) + valor_hash) + *ponteiro;
     }
 
-    return (int)(hash_value & 0x7fffffffUL);
+    return (int)(valor_hash & 0x7fffffffUL);
 }
 
-void addEntryHashMap(HashMap* map, char* name, int value) {
-    if (map == NULL || name == NULL) {
+void adicionarEntradaMapaHash(MapaHash* mapa, char* nome, int valor) {
+    if (mapa == NULL || nome == NULL) {
         return;
     }
 
-    if ((double)map->size >= map->capacity * 0.7) {
-        doubleCapacityNowPlusUltraMegaBlasterHashMap(map);
+    // quando o mapa ja ta quase cheio, ele expande pra nao perder perfomance
+    // e para evitar que a busca comece a andar igual tartaruga.
+    if ((double)mapa->tamanho >= mapa->capacidade * 0.7) {
+        duplicarCapacidadeMapaHash(mapa);
     }
 
-    VectorMap* vectorMap = map->buckets[hash(name) % map->capacity];
-    if (vectorMap == NULL) {
+    MapaVetor* vetor = mapa->baldes[calcularHash(nome) % mapa->capacidade];
+    if (vetor == NULL) {
         return;
     }
 
-    Entry* existing = searchEntryVectorMap(vectorMap, name);
-    if (existing != NULL) {
-        existing->value = value;
+    Entrada* existente = buscarEntradaMapaVetor(vetor, nome);
+    if (existente != NULL) {
+        existente->valor = valor;
         return;
     }
 
-    addEntryVectorMap(vectorMap, name, value);
-    map->size++;
+    adicionarEntradaMapaVetor(vetor, nome, valor);
+    mapa->tamanho++;
 }
 
-void doubleCapacityNowPlusUltraMegaBlasterHashMap(HashMap* map) {
-    if (map == NULL) {
+void duplicarCapacidadeMapaHash(MapaHash* mapa) {
+    if (mapa == NULL) {
         return;
     }
 
-    int oldCapacity = map->capacity;
-    int newCapacity = map->capacity > 0 ? map->capacity * 2 : 10;
-    VectorMap** newBuckets = calloc((size_t)newCapacity, sizeof(VectorMap*));
+    // a ideia aqui e mover tudo para nova lista de baldes. e um passo chato,
+    // mas sem isso o mapa vira um caos quando cresce bastante.
 
-    if (newBuckets == NULL) {
+    int capacidade_antiga = mapa->capacidade;
+    int nova_capacidade = mapa->capacidade > 0 ? mapa->capacidade * 2 : 10;
+    MapaVetor** novos_baldes = calloc((size_t)nova_capacidade, sizeof(MapaVetor*));
+
+    if (novos_baldes == NULL) {
         return;
     }
 
-    for (int i = 0; i < newCapacity; i++) {
-        newBuckets[i] = buildVectorMap();
+    for (int i = 0; i < nova_capacidade; i++) {
+        novos_baldes[i] = criarMapaVetor();
     }
 
-    for (int i = 0; i < oldCapacity; i++) {
-        VectorMap* oldVector = map->buckets[i];
-        if (oldVector == NULL) {
+    for (int i = 0; i < capacidade_antiga; i++) {
+        MapaVetor* vetor_antigo = mapa->baldes[i];
+        if (vetor_antigo == NULL) {
             continue;
         }
 
-        for (int j = 0; j < oldVector->size; j++) {
-            Entry entry = oldVector->entries[j];
-            VectorMap* newVector = newBuckets[hash(entry.name) % newCapacity];
-            addEntryVectorMap(newVector, entry.name, entry.value);
+        for (int j = 0; j < vetor_antigo->tamanho; j++) {
+            Entrada entrada = vetor_antigo->entradas[j];
+            MapaVetor* novo_vetor = novos_baldes[calcularHash(entrada.nome) % nova_capacidade];
+            adicionarEntradaMapaVetor(novo_vetor, entrada.nome, entrada.valor);
         }
 
-        free(oldVector->entries);
-        free(oldVector);
+        free(vetor_antigo->entradas);
+        free(vetor_antigo);
     }
 
-    free(map->buckets);
-    map->buckets = newBuckets;
-    map->capacity = newCapacity;
+    free(mapa->baldes);
+    mapa->baldes = novos_baldes;
+    mapa->capacidade = nova_capacidade;
 }
 
-Entry* searchEntryHashMap(HashMap* map, char* name) {
-    if (map == NULL || name == NULL || map->capacity <= 0) {
+Entrada* buscarEntradaMapaHash(MapaHash* mapa, char* nome) {
+    if (mapa == NULL || nome == NULL || mapa->capacidade <= 0) {
         return NULL;
     }
 
-    VectorMap* bucket = map->buckets[hash(name) % map->capacity];
-    if (bucket == NULL) {
+    MapaVetor* balde = mapa->baldes[calcularHash(nome) % mapa->capacidade];
+    if (balde == NULL) {
         return NULL;
     }
 
-    return searchEntryVectorMap(bucket, name);
+    return buscarEntradaMapaVetor(balde, nome);
 }
 
-void removeEntryHashMap(HashMap* map, char* name) {
-    if (map == NULL || name == NULL || map->capacity <= 0) {
+void removerEntradaMapaHash(MapaHash* mapa, char* nome) {
+    if (mapa == NULL || nome == NULL || mapa->capacidade <= 0) {
         return;
     }
 
-    VectorMap* bucket = map->buckets[hash(name) % map->capacity];
-    if (bucket == NULL) {
+    MapaVetor* balde = mapa->baldes[calcularHash(nome) % mapa->capacidade];
+    if (balde == NULL) {
         return;
     }
 
-    Entry* found = searchEntryVectorMap(bucket, name);
-    if (found == NULL) {
+    Entrada* encontrado = buscarEntradaMapaVetor(balde, nome);
+    if (encontrado == NULL) {
         return;
     }
 
-    removeEntryVectorMap(bucket, name);
-    if (map->size > 0) {
-        map->size--;
+    removerEntradaMapaVetor(balde, nome);
+    if (mapa->tamanho > 0) {
+        mapa->tamanho--;
     }
 }

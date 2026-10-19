@@ -2,113 +2,123 @@
 
 #include <stdlib.h>
 
-typedef struct SortableEntry {
-    Entry entry;
-    int original_index;
-} SortableEntry;
+typedef struct EntradaOrdenavel {
+    Entrada entrada;
+    int indice_original;
+} EntradaOrdenavel;
 
-static int compareEntriesDescending(const void* left, const void* right) {
-    const SortableEntry* first = left;
-    const SortableEntry* second = right;
+// aqui a ordenacao coloca o item mais pesado primeiro. isso deixa o algoritmo
+// tentar encaixar os pesos maiores antes dos menores, que e a ideia do first fit decreasing.
+static int compararEntradasDecrescente(const void* esquerda, const void* direita) {
+    const EntradaOrdenavel* primeiro = esquerda;
+    const EntradaOrdenavel* segundo = direita;
 
-    if (first->entry.value != second->entry.value) {
-        return first->entry.value < second->entry.value ? 1 : -1;
+    if (primeiro->entrada.valor != segundo->entrada.valor) {
+        return primeiro->entrada.valor < segundo->entrada.valor ? 1 : -1;
     }
-    return first->original_index - second->original_index;
+    return primeiro->indice_original - segundo->indice_original;
 }
 
-void freeBinPacking(BinPacking* packing) {
-    if (packing == NULL) {
+void liberarEmpacotamento(Empacotamento* empacotamento) {
+    if (empacotamento == NULL) {
         return;
     }
 
-    if (packing->bins != NULL) {
-        for (int i = 0; i < packing->size; i++) {
-            freeVectorMap(packing->bins[i]);
+    if (empacotamento->caixas != NULL) {
+        for (int i = 0; i < empacotamento->tamanho; i++) {
+            liberarMapaVetor(empacotamento->caixas[i]);
         }
     }
-    free(packing->bins);
-    free(packing->loads);
-    free(packing);
+    free(empacotamento->caixas);
+    free(empacotamento->cargas);
+    free(empacotamento);
 }
 
-BinPackingStatus firstFitDecreasing(const VectorMap* items, int bin_capacity,
-                                    BinPacking** result) {
-    if (result == NULL) {
-        return BIN_PACKING_INVALID_INPUT;
+// a estrategia e ordenar os itens, depois tentar colocar cada um numa caixa que
+// ainda tenha espaco. se a caixa nao cabe, cria outra e continua. bem simples,
+// mas funciona na pratica.
+StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
+                                             int capacidade_caixa,
+                                             Empacotamento** resultado) {
+    if (resultado == NULL) {
+        return EMPACOTAMENTO_ENTRADA_INVALIDA;
     }
-    *result = NULL;
+    *resultado = NULL;
 
-    if (items == NULL || bin_capacity <= 0) {
-        return BIN_PACKING_INVALID_INPUT;
+    if (itens == NULL || capacidade_caixa <= 0) {
+        return EMPACOTAMENTO_ENTRADA_INVALIDA;
     }
-    for (int i = 0; i < items->size; i++) {
-        if (items->entries[i].name == NULL || items->entries[i].value <= 0 ||
-            items->entries[i].value > bin_capacity) {
-            return BIN_PACKING_INVALID_INPUT;
+    for (int i = 0; i < itens->tamanho; i++) {
+        if (itens->entradas[i].nome == NULL || itens->entradas[i].valor <= 0 ||
+            itens->entradas[i].valor > capacidade_caixa) {
+            return EMPACOTAMENTO_ENTRADA_INVALIDA;
         }
     }
 
-    BinPacking* packing = malloc(sizeof(BinPacking));
-    if (packing == NULL) {
-        return BIN_PACKING_ALLOCATION_FAILURE;
+    Empacotamento* empacotamento = malloc(sizeof(Empacotamento));
+    if (empacotamento == NULL) {
+        return EMPACOTAMENTO_ERRO_ALOCACAO;
     }
-    packing->bins = NULL;
-    packing->loads = NULL;
-    packing->size = 0;
-    packing->bin_capacity = bin_capacity;
+    empacotamento->caixas = NULL;
+    empacotamento->cargas = NULL;
+    empacotamento->tamanho = 0;
+    empacotamento->capacidade_caixa = capacidade_caixa;
 
-    SortableEntry* sorted = NULL;
-    if (items->size > 0) {
-        sorted = malloc((size_t)items->size * sizeof(SortableEntry));
-        packing->bins = calloc((size_t)items->size, sizeof(VectorMap*));
-        packing->loads = calloc((size_t)items->size, sizeof(int));
-        if (sorted == NULL || packing->bins == NULL || packing->loads == NULL) {
-            free(sorted);
-            freeBinPacking(packing);
-            return BIN_PACKING_ALLOCATION_FAILURE;
+    EntradaOrdenavel* ordenado = NULL;
+    if (itens->tamanho > 0) {
+        ordenado = malloc((size_t)itens->tamanho * sizeof(EntradaOrdenavel));
+        empacotamento->caixas = calloc((size_t)itens->tamanho, sizeof(MapaVetor*));
+        empacotamento->cargas = calloc((size_t)itens->tamanho, sizeof(int));
+        if (ordenado == NULL || empacotamento->caixas == NULL ||
+            empacotamento->cargas == NULL) {
+            free(ordenado);
+            liberarEmpacotamento(empacotamento);
+            return EMPACOTAMENTO_ERRO_ALOCACAO;
         }
 
-        for (int i = 0; i < items->size; i++) {
-            sorted[i] = (SortableEntry){
-                .entry = items->entries[i],
-                .original_index = i
+        for (int i = 0; i < itens->tamanho; i++) {
+            ordenado[i] = (EntradaOrdenavel){
+                .entrada = itens->entradas[i],
+                .indice_original = i
             };
         }
-        qsort(sorted, (size_t)items->size, sizeof(SortableEntry),
-              compareEntriesDescending);
+        qsort(ordenado, (size_t)itens->tamanho, sizeof(EntradaOrdenavel),
+              compararEntradasDecrescente);
     }
 
-    for (int i = 0; i < items->size; i++) {
-        int bin_index = 0;
-        while (bin_index < packing->size &&
-               sorted[i].entry.value >
-                   bin_capacity - packing->loads[bin_index]) {
-            bin_index++;
+    for (int i = 0; i < itens->tamanho; i++) {
+        // procura a primeira caixa que ainda tem espaco suficiente para esse item.
+        // se nao achar, abre uma caixa nova e manda o item la.
+        int indice_caixa = 0;
+        while (indice_caixa < empacotamento->tamanho &&
+               ordenado[i].entrada.valor >
+                   capacidade_caixa - empacotamento->cargas[indice_caixa]) {
+            indice_caixa++;
         }
 
-        if (bin_index == packing->size) {
-            packing->bins[packing->size] = buildVectorMap();
-            if (packing->bins[packing->size] == NULL) {
-                free(sorted);
-                freeBinPacking(packing);
-                return BIN_PACKING_ALLOCATION_FAILURE;
+        if (indice_caixa == empacotamento->tamanho) {
+            empacotamento->caixas[empacotamento->tamanho] = criarMapaVetor();
+            if (empacotamento->caixas[empacotamento->tamanho] == NULL) {
+                free(ordenado);
+                liberarEmpacotamento(empacotamento);
+                return EMPACOTAMENTO_ERRO_ALOCACAO;
             }
-            packing->size++;
+            empacotamento->tamanho++;
         }
 
-        VectorMap* bin = packing->bins[bin_index];
-        int previous_size = bin->size;
-        addEntryVectorMap(bin, sorted[i].entry.name, sorted[i].entry.value);
-        if (bin->size != previous_size + 1) {
-            free(sorted);
-            freeBinPacking(packing);
-            return BIN_PACKING_ALLOCATION_FAILURE;
+        MapaVetor* caixa = empacotamento->caixas[indice_caixa];
+        int tamanho_anterior = caixa->tamanho;
+        adicionarEntradaMapaVetor(caixa, ordenado[i].entrada.nome,
+                                 ordenado[i].entrada.valor);
+        if (caixa->tamanho != tamanho_anterior + 1) {
+            free(ordenado);
+            liberarEmpacotamento(empacotamento);
+            return EMPACOTAMENTO_ERRO_ALOCACAO;
         }
-        packing->loads[bin_index] += sorted[i].entry.value;
+        empacotamento->cargas[indice_caixa] += ordenado[i].entrada.valor;
     }
 
-    free(sorted);
-    *result = packing;
-    return BIN_PACKING_SUCCESS;
+    free(ordenado);
+    *resultado = empacotamento;
+    return EMPACOTAMENTO_SUCESSO;
 }

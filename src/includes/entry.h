@@ -1,11 +1,11 @@
 #ifndef ENTRY_H
 #define ENTRY_H
 
-typedef struct Entry {
-    char* name;
-    int value;
-} Entry;
+typedef struct Entrada {
+    char* nome;
+    int valor;
+} Entrada;
 
-Entry buildEntry(char* name, int value);
+Entrada criarEntrada(char* nome, int valor);
 
 #endif

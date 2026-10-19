@@ -6,64 +6,67 @@
 #include "hashmap.h"
 
 int main(void) {
-    HashMap* map = buildHashMap();
-    assert(map != NULL);
-    assert(map->size == 0);
-    assert(map->capacity > 0);
+    MapaHash* mapa = criarMapaHash();
+    assert(mapa != NULL);
+    assert(mapa->tamanho == 0);
+    assert(mapa->capacidade > 0);
 
-    addEntryHashMap(map, "alpha", 10);
-    addEntryHashMap(map, "beta", 20);
-    addEntryHashMap(map, "gamma", 30);
- 
-    assert(map->size == 3);
+    adicionarEntradaMapaHash(mapa, "alpha", 10);
+    adicionarEntradaMapaHash(mapa, "beta", 20);
+    adicionarEntradaMapaHash(mapa, "gamma", 30);
 
-    Entry* found = searchEntryHashMap(map, "beta");
-    assert(found != NULL);
-    assert(strcmp(found->name, "beta") == 0);
-    assert(found->value == 20);
+    assert(mapa->tamanho == 3);
 
-    assert(searchEntryHashMap(map, "missing") == NULL);
+    Entrada* encontrado = buscarEntradaMapaHash(mapa, "beta");
+    assert(encontrado != NULL);
+    assert(strcmp(encontrado->nome, "beta") == 0);
+    assert(encontrado->valor == 20);
 
-    removeEntryHashMap(map, "beta");
-    assert(map->size == 2);
-    assert(searchEntryHashMap(map, "beta") == NULL);
+    assert(buscarEntradaMapaHash(mapa, "missing") == NULL);
 
-    addEntryHashMap(map, "alpha", 99);
-    found = searchEntryHashMap(map, "alpha");
-    assert(found != NULL);
-    assert(found->value == 99);
+    removerEntradaMapaHash(mapa, "beta");
+    assert(mapa->tamanho == 2);
+    assert(buscarEntradaMapaHash(mapa, "beta") == NULL);
 
-    int hash_alpha = hash("alpha");
-    int hash_beta = hash("beta");
+    adicionarEntradaMapaHash(mapa, "alpha", 99);
+    encontrado = buscarEntradaMapaHash(mapa, "alpha");
+    assert(encontrado != NULL);
+    assert(encontrado->valor == 99);
+
+    int hash_alpha = calcularHash("alpha");
+    int hash_beta = calcularHash("beta");
     assert(hash_alpha != -1);
     assert(hash_beta != -1);
     assert(hash_alpha != hash_beta);
 
     for (int i = 0; i < 100; i++) {
-        char* key = malloc(32);
-        snprintf(key, 32, "item-%d", i);
-        addEntryHashMap(map, key, i);
+        char* chave = malloc(32);
+        snprintf(chave, 32, "item-%d", i);
+        adicionarEntradaMapaHash(mapa, chave, i);
     }
 
-    assert(map->size >= 102);
-    assert(searchEntryHashMap(map, "item-99") != NULL);
+    assert(mapa->tamanho >= 102);
+    assert(buscarEntradaMapaHash(mapa, "item-99") != NULL);
 
     for (int i = 0; i < 100; i++) {
-        char* key = malloc(32);
-        snprintf(key, 32, "item-%d", i);
+        char* chave = malloc(32);
+        snprintf(chave, 32, "item-%d", i);
 
-        Entry* entry = searchEntryHashMap(map, key);
+        Entrada* entrada = buscarEntradaMapaHash(mapa, chave);
 
-        assert(entry != NULL);
-        assert(strcmp(entry->name, key) == 0);
-        assert(entry->value == i);
+        assert(entrada != NULL);
+        assert(strcmp(entrada->nome, chave) == 0);
+        assert(entrada->valor == i);
 
-        removeEntryHashMap(map, key);
-        assert(searchEntryHashMap(map, key) == NULL);
-        free(key);
+        removerEntradaMapaHash(mapa, chave);
+        assert(buscarEntradaMapaHash(mapa, chave) == NULL);
+        free(chave);
     }
 
-    assert(map->size == 2);
+    assert(mapa->tamanho == 2);
+    liberarMapaVetor(mapa->baldes[0]);
+    free(mapa->baldes);
+    free(mapa);
 
     printf("hashmap tests: ok\n");
     return 0;

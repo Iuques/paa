@@ -3,22 +3,22 @@
 
 #include "entry.h"
 
-typedef struct VectorMap {
-    Entry* entries;
-    int size;
-    int capacity;
-} VectorMap;
+typedef struct MapaVetor {
+    Entrada* entradas;
+    int tamanho;
+    int capacidade;
+} MapaVetor;
 
-VectorMap* buildVectorMap();
+MapaVetor* criarMapaVetor(void);
 
-void freeVectorMap(VectorMap* map);
+void liberarMapaVetor(MapaVetor* mapa);
 
-void addEntryVectorMap(VectorMap* map, char* name, int value);
+void adicionarEntradaMapaVetor(MapaVetor* mapa, char* nome, int valor);
 
-void doubleCapacityNowPlusUltraMegaBlasterVectorMap(VectorMap* map);
+void duplicarCapacidadeMapaVetor(MapaVetor* mapa);
 
-Entry* searchEntryVectorMap(VectorMap* map, char* name);
+Entrada* buscarEntradaMapaVetor(MapaVetor* mapa, char* nome);
 
-void removeEntryVectorMap(VectorMap* map, char* name);
+void removerEntradaMapaVetor(MapaVetor* mapa, char* nome);
 
 #endif

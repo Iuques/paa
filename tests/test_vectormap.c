@@ -5,43 +5,44 @@
 #include "vectormap.h"
 
 int main(void) {
-    VectorMap* map = buildVectorMap();
-    assert(map != NULL);
-    assert(map->size == 0);
-    assert(map->capacity >= 10);
+    MapaVetor* mapa = criarMapaVetor();
+    assert(mapa != NULL);
+    assert(mapa->tamanho == 0);
+    assert(mapa->capacidade >= 10);
 
-    addEntryVectorMap(map, "alpha", 10);
-    addEntryVectorMap(map, "beta", 20);
-    addEntryVectorMap(map, "gamma", 30);
+    adicionarEntradaMapaVetor(mapa, "alpha", 10);
+    adicionarEntradaMapaVetor(mapa, "beta", 20);
+    adicionarEntradaMapaVetor(mapa, "gamma", 30);
 
-    assert(map->size == 3);
+    assert(mapa->tamanho == 3);
 
-    Entry* found = searchEntryVectorMap(map, "beta");
-    assert(found != NULL);
-    assert(strcmp(found->name, "beta") == 0);
-    assert(found->value == 20);
+    Entrada* encontrado = buscarEntradaMapaVetor(mapa, "beta");
+    assert(encontrado != NULL);
+    assert(strcmp(encontrado->nome, "beta") == 0);
+    assert(encontrado->valor == 20);
 
-    Entry* missing = searchEntryVectorMap(map, "missing");
-    assert(missing == NULL);
+    Entrada* ausente = buscarEntradaMapaVetor(mapa, "missing");
+    assert(ausente == NULL);
 
-    removeEntryVectorMap(map, "beta");
-    assert(map->size == 2);
-    assert(searchEntryVectorMap(map, "beta") == NULL);
+    removerEntradaMapaVetor(mapa, "beta");
+    assert(mapa->tamanho == 2);
+    assert(buscarEntradaMapaVetor(mapa, "beta") == NULL);
 
-    found = searchEntryVectorMap(map, "alpha");
-    assert(found != NULL);
-    assert(found->value == 10);
+    encontrado = buscarEntradaMapaVetor(mapa, "alpha");
+    assert(encontrado != NULL);
+    assert(encontrado->valor == 10);
 
     for (int i = 0; i < 25; i++) {
-        char key[32];
-        snprintf(key, sizeof(key), "k%d", i);
-        addEntryVectorMap(map, key, i * 10);
+        char chave[32];
+        snprintf(chave, sizeof(chave), "k%d", i);
+        adicionarEntradaMapaVetor(mapa, chave, i * 10);
     }
 
-    assert(map->size == 27);
-    assert(map->capacity >= 32);
-    assert(searchEntryVectorMap(map, "k24") != NULL);
+    assert(mapa->tamanho == 27);
+    assert(mapa->capacidade >= 32);
+    assert(buscarEntradaMapaVetor(mapa, "k24") != NULL);
 
+    liberarMapaVetor(mapa);
     printf("vectormap tests: ok\n");
     return 0;
 }
