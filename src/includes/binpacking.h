@@ -20,6 +20,10 @@ StatusEmpacotamento primeiroAjusteDecrescente(const MapaVetor* itens,
                                              int capacidade_caixa,
                                              Empacotamento** resultado);
 
+StatusEmpacotamento branchAndBound(const MapaVetor* itens,
+                                   int capacidade_caixa,
+                                   Empacotamento** resultado);
+
 void liberarEmpacotamento(Empacotamento* empacotamento);
 
 #endif

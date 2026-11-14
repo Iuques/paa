@@ -30,10 +30,23 @@ static const char* obterNomeArquivoBase(const char* caminho) {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 2 || argc > 3) {
-        fprintf(stderr, "Uso: %s <arquivo-de-entrada> [arquivo-de-melhores-resultados]\n",
+    if (argc < 2 || argc > 4) {
+        fprintf(stderr,
+                "Uso: %s <arquivo-de-entrada> [arquivo-de-melhores-resultados] [solucao]\n",
                 argv[0]);
         return EXIT_FAILURE;
+    }
+
+    int solucao = 0;
+    if (argc == 4 && argv[3][0] != '\0') {
+        if (strcmp(argv[3], "0") == 0) {
+            solucao = 0;
+        } else if (strcmp(argv[3], "1") == 0) {
+            solucao = 1;
+        } else {
+            fprintf(stderr, "Erro: solucao deve ser 0 (FFD) ou 1 (Branch-and-Bound).\n");
+            return EXIT_FAILURE;
+        }
     }
 
     int capacidade_caixa;
@@ -56,8 +69,14 @@ int main(int argc, char** argv) {
     timespec_get(&tempo_inicial, TIME_UTC);
 
     Empacotamento* empacotamento = NULL;
-    StatusEmpacotamento status_empacotamento =
-        primeiroAjusteDecrescente(itens, capacidade_caixa, &empacotamento);
+    StatusEmpacotamento status_empacotamento;
+    if (solucao == 0) {
+        status_empacotamento =
+            primeiroAjusteDecrescente(itens, capacidade_caixa, &empacotamento);
+    } else {
+        status_empacotamento =
+            branchAndBound(itens, capacidade_caixa, &empacotamento);
+    }
     if (status_empacotamento != EMPACOTAMENTO_SUCESSO) {
         if (status_empacotamento == EMPACOTAMENTO_ENTRADA_INVALIDA) {
             fprintf(stderr,
@@ -85,11 +104,13 @@ int main(int argc, char** argv) {
             1000000000LL +
         ((long long)tempo_final.tv_nsec - (long long)tempo_inicial.tv_nsec);
 
+    printf("Algoritmo utilizado: %s\n",
+           solucao == 0 ? "First Fit Decreasing" : "Branch-and-Bound");
     printf("Empacotamento concluido: %d bins. Resultado salvo em %s\n",
            empacotamento->tamanho, NOME_ARQUIVO_SAIDA);
     printf("Tempo de execucao: %lld ns\n", tempo_decorrido_ns);
 
-    if (argc == 3) {
+    if (argc >= 3) {
         const char* nome_arquivo_entrada = obterNomeArquivoBase(argv[1]);
         int melhores_caixas = -1;
         status_arquivo = lerMelhorResultadoArquivo(argv[2], nome_arquivo_entrada, &melhores_caixas);

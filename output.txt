@@ -1,0 +1,138 @@
+Bins utilizados: 37
+Caixa 1:
+  item-1 (393)
+  item-2 (390)
+Caixa 2:
+  item-3 (390)
+  item-4 (389)
+Caixa 3:
+  item-5 (386)
+  item-6 (382)
+Caixa 4:
+  item-7 (381)
+  item-8 (381)
+Caixa 5:
+  item-9 (381)
+  item-10 (380)
+Caixa 6:
+  item-11 (379)
+  item-12 (379)
+Caixa 7:
+  item-13 (377)
+  item-14 (375)
+Caixa 8:
+  item-15 (372)
+  item-16 (370)
+Caixa 9:
+  item-17 (368)
+  item-18 (368)
+Caixa 10:
+  item-19 (367)
+  item-20 (366)
+  item-100 (267)
+Caixa 11:
+  item-21 (366)
+  item-22 (365)
+  item-97 (269)
+Caixa 12:
+  item-23 (365)
+  item-24 (363)
+  item-95 (272)
+Caixa 13:
+  item-25 (361)
+  item-26 (359)
+  item-88 (280)
+Caixa 14:
+  item-27 (359)
+  item-28 (357)
+  item-84 (284)
+Caixa 15:
+  item-29 (357)
+  item-30 (356)
+  item-83 (286)
+Caixa 16:
+  item-31 (355)
+  item-32 (355)
+  item-80 (290)
+Caixa 17:
+  item-33 (355)
+  item-34 (353)
+  item-79 (292)
+Caixa 18:
+  item-35 (352)
+  item-36 (352)
+  item-76 (296)
+Caixa 19:
+  item-37 (347)
+  item-38 (347)
+  item-68 (306)
+Caixa 20:
+  item-39 (346)
+  item-40 (344)
+  item-65 (310)
+Caixa 21:
+  item-41 (344)
+  item-42 (341)
+  item-62 (312)
+Caixa 22:
+  item-43 (337)
+  item-44 (336)
+  item-54 (326)
+Caixa 23:
+  item-45 (334)
+  item-46 (334)
+  item-50 (332)
+Caixa 24:
+  item-47 (333)
+  item-48 (333)
+  item-49 (333)
+Caixa 25:
+  item-51 (332)
+  item-52 (329)
+  item-53 (328)
+Caixa 26:
+  item-55 (326)
+  item-56 (324)
+  item-57 (324)
+Caixa 27:
+  item-58 (319)
+  item-59 (319)
+  item-60 (318)
+Caixa 28:
+  item-61 (316)
+  item-63 (312)
+  item-64 (311)
+Caixa 29:
+  item-66 (309)
+  item-67 (307)
+  item-69 (305)
+Caixa 30:
+  item-70 (305)
+  item-71 (301)
+  item-72 (300)
+Caixa 31:
+  item-73 (299)
+  item-74 (298)
+  item-75 (298)
+Caixa 32:
+  item-77 (296)
+  item-78 (294)
+  item-81 (289)
+Caixa 33:
+  item-82 (289)
+  item-85 (284)
+  item-86 (283)
+Caixa 34:
+  item-87 (281)
+  item-89 (278)
+  item-90 (278)
+Caixa 35:
+  item-91 (277)
+  item-92 (277)
+  item-93 (273)
+Caixa 36:
+  item-94 (273)
+  item-96 (271)
+  item-98 (268)
+Caixa 37:
+  item-99 (268)

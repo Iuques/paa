@@ -3,9 +3,13 @@
 ```sh
 make
 ./bin/paa caminho/para/instancia.txt
-./bin/paa caminho/para/instancia.txt caminho/para/melhores-resultados.txt
+./bin/paa caminho/para/instancia.txt solutions.txt
+./bin/paa caminho/para/instancia.txt solutions.txt 1
 ```
 
+As instâncias estão disponíveis na pasta "Falkenauer", separadas entre uniformes e triplets.
+O terceiro argumento seleciona o algoritmo: `0` (ou vazio) usa FFD e `1` usa
+Branch-and-Bound. Quando omitido, o padrão é FFD.
 Também é possível executar com `make run INPUT=caminho/para/instancia.txt`.
 
 Quando um arquivo de melhor resultado é informado no segundo argumento, o programa
@@ -20,5 +24,3 @@ e imprime a diferença em bin packs.
 5
 4
 ```
-
-`make test` para testes unitários.

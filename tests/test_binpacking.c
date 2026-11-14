@@ -34,6 +34,21 @@ int main(void) {
     assert(itens_empacotados == itens->tamanho);
     liberarEmpacotamento(empacotamento);
 
+    MapaVetor* itens_branch_and_bound = criarMapaVetor();
+    assert(itens_branch_and_bound != NULL);
+    adicionarEntradaMapaVetor(itens_branch_and_bound, "a", 2);
+    adicionarEntradaMapaVetor(itens_branch_and_bound, "b", 2);
+    adicionarEntradaMapaVetor(itens_branch_and_bound, "c", 2);
+    adicionarEntradaMapaVetor(itens_branch_and_bound, "d", 3);
+    adicionarEntradaMapaVetor(itens_branch_and_bound, "e", 5);
+    adicionarEntradaMapaVetor(itens_branch_and_bound, "f", 6);
+    status = branchAndBound(itens_branch_and_bound, 10, &empacotamento);
+    assert(status == EMPACOTAMENTO_SUCESSO);
+    assert(empacotamento != NULL);
+    assert(empacotamento->tamanho == 2);
+    liberarEmpacotamento(empacotamento);
+    liberarMapaVetor(itens_branch_and_bound);
+
     status = primeiroAjusteDecrescente(itens, 0, &empacotamento);
     assert(status == EMPACOTAMENTO_ENTRADA_INVALIDA);
     assert(empacotamento == NULL);
@@ -42,6 +57,9 @@ int main(void) {
     assert(itens_invalidos != NULL);
     adicionarEntradaMapaVetor(itens_invalidos, "too-heavy", 11);
     status = primeiroAjusteDecrescente(itens_invalidos, 10, &empacotamento);
+    assert(status == EMPACOTAMENTO_ENTRADA_INVALIDA);
+    assert(empacotamento == NULL);
+    status = branchAndBound(itens_invalidos, 10, &empacotamento);
     assert(status == EMPACOTAMENTO_ENTRADA_INVALIDA);
     assert(empacotamento == NULL);
 
