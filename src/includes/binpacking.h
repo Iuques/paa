@@ -24,6 +24,10 @@ StatusEmpacotamento branchAndBound(const MapaVetor* itens,
                                    int capacidade_caixa,
                                    Empacotamento** resultado);
 
+StatusEmpacotamento algoritmoGenetico(const MapaVetor* itens,
+                                     int capacidade_caixa,
+                                     Empacotamento** resultado);
+
 void liberarEmpacotamento(Empacotamento* empacotamento);
 
 #endif

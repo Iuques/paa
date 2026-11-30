@@ -5,11 +5,12 @@ make
 ./bin/paa caminho/para/instancia.txt
 ./bin/paa caminho/para/instancia.txt solutions.txt
 ./bin/paa caminho/para/instancia.txt solutions.txt 1
+./bin/paa caminho/para/instancia.txt solutions.txt 2
 ```
 
 As instâncias estão disponíveis na pasta "Falkenauer", separadas entre uniformes e triplets.
-O terceiro argumento seleciona o algoritmo: `0` (ou vazio) usa FFD e `1` usa
-Branch-and-Bound. Quando omitido, o padrão é FFD.
+O terceiro argumento seleciona o algoritmo: `0` (ou vazio) usa FFD, `1` usa
+Branch-and-Bound e `2` usa Algoritmo Genético. Quando omitido, o padrão é FFD.
 Também é possível executar com `make run INPUT=caminho/para/instancia.txt`.
 
 Quando um arquivo de melhor resultado é informado no segundo argumento, o programa

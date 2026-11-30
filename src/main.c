@@ -43,8 +43,10 @@ int main(int argc, char** argv) {
             solucao = 0;
         } else if (strcmp(argv[3], "1") == 0) {
             solucao = 1;
+        } else if (strcmp(argv[3], "2") == 0) {
+            solucao = 2;
         } else {
-            fprintf(stderr, "Erro: solucao deve ser 0 (FFD) ou 1 (Branch-and-Bound).\n");
+            fprintf(stderr, "Erro: solucao deve ser 0 (FFD), 1 (Branch-and-Bound) ou 2 (Algoritmo Genetico).\n");
             return EXIT_FAILURE;
         }
     }
@@ -73,9 +75,12 @@ int main(int argc, char** argv) {
     if (solucao == 0) {
         status_empacotamento =
             primeiroAjusteDecrescente(itens, capacidade_caixa, &empacotamento);
-    } else {
+    } else if (solucao == 1) {
         status_empacotamento =
             branchAndBound(itens, capacidade_caixa, &empacotamento);
+    } else {
+        status_empacotamento =
+            algoritmoGenetico(itens, capacidade_caixa, &empacotamento);
     }
     if (status_empacotamento != EMPACOTAMENTO_SUCESSO) {
         if (status_empacotamento == EMPACOTAMENTO_ENTRADA_INVALIDA) {
@@ -105,7 +110,8 @@ int main(int argc, char** argv) {
         ((long long)tempo_final.tv_nsec - (long long)tempo_inicial.tv_nsec);
 
     printf("Algoritmo utilizado: %s\n",
-           solucao == 0 ? "First Fit Decreasing" : "Branch-and-Bound");
+           solucao == 0 ? "First Fit Decreasing" :
+           solucao == 1 ? "Branch-and-Bound" : "Algoritmo Genetico");
     printf("Empacotamento concluido: %d bins. Resultado salvo em %s\n",
            empacotamento->tamanho, NOME_ARQUIVO_SAIDA);
     printf("Tempo de execucao: %lld ns\n", tempo_decorrido_ns);
